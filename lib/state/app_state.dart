@@ -568,6 +568,7 @@ class AppState extends ChangeNotifier {
     final t = task(id);
     final u = user;
     if (t == null || u == null) return;
+    if (t.isTree) return;
     if (t.assignee != u.id || t.status == 'review' || t.status == 'done') return;
     submitForReview(id);
   }
