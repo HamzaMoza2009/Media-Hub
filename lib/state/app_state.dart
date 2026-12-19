@@ -185,6 +185,14 @@ class AppState extends ChangeNotifier {
     );
   }
 
+  /// A task's team leader. Most seed tasks don't carry an explicit leaderId,
+  /// so fall back to the team's own lead: the review trail must name a real
+  /// person, never "Unassigned".
+  Person leaderOf(Task t) {
+    if (t.leaderId.isNotEmpty) return person(t.leaderId);
+    return person(Seed.teams[t.team]?.lead);
+  }
+
   Person? get currentUser => user;
 
   Caps get capsFor => caps[user?.role ?? 'guest']!;
@@ -700,7 +708,7 @@ class AppState extends ChangeNotifier {
     t.leaderStatus = 'pending';
     t.submitted = nowLabel();
     toast(
-      'Sent to ${person(t.leaderId).firstName == 'Unassigned' ? 'the team leader' : person(t.leaderId).firstName} for review',
+      'Sent to ${leaderOf(t).firstName == 'Unassigned' ? 'the team leader' : leaderOf(t).firstName} for review',
     );
     notifyListeners();
   }

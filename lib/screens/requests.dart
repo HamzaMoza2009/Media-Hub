@@ -285,7 +285,7 @@ class _ReviewCardState extends State<_ReviewCard> {
     final tok = MhTheme.colors(context);
     final isDesktop = MhTheme.of(context).isDesktop;
     final t = widget.task;
-    final leader = state.person(t.leaderId);
+    final leader = state.leaderOf(t);
     final member = state.person(
       t.memberId.isEmpty ? (t.assignee ?? t.leaderId) : t.memberId,
     );
