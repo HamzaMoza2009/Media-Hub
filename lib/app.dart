@@ -109,7 +109,14 @@ class _Root extends StatelessWidget {
         decoration: tok.ground(),
         child: Stack(
           children: [
-            Positioned.fill(child: Shell(isDesktop: isDesktop, child: _screenFor(context, state))),
+            Positioned.fill(
+              // The prototype calls window.scrollTo(0, 0) on every navigation,
+              // so a fresh key per route keeps each page starting at the top.
+              child: Shell(
+                isDesktop: isDesktop,
+                child: KeyedSubtree(key: ValueKey(state.route), child: _screenFor(context, state)),
+              ),
+            ),
             const Positioned.fill(child: OverlayHost()),
             const _ToastLayer(),
           ],

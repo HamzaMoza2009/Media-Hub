@@ -248,6 +248,7 @@ class _CatChip extends StatelessWidget {
           border: Border.all(color: on ? (tok.dark ? tok.text : const Color(0xFF17131A)) : tok.line),
         ),
         child: Center(
+          widthFactor: 1,
           child: Text(label, style: sans(12, weight: 600, color: on ? tok.bg : tok.muted)),
         ),
       ),
