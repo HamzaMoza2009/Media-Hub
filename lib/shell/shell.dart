@@ -66,9 +66,17 @@ class Brand extends StatelessWidget {
             decoration: BoxDecoration(
               gradient: tok.logoGradient,
               borderRadius: BorderRadius.circular(9),
-              boxShadow: const [BoxShadow(color: Color(0x52FF5A2E), blurRadius: 18, offset: Offset(0, 6))],
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x52FF5A2E),
+                  blurRadius: 18,
+                  offset: Offset(0, 6),
+                ),
+              ],
             ),
-            child: const Center(child: MhIcon('aperture', size: 16, color: Colors.white)),
+            child: const Center(
+              child: MhIcon('aperture', size: 16, color: Colors.white),
+            ),
           ),
           const SizedBox(width: 10),
           Row(
@@ -76,11 +84,19 @@ class Brand extends StatelessWidget {
             children: [
               Text(
                 'MEDIA',
-                style: display(14.5, weight: 700, em: .17, color: white ? Colors.white : tok.text),
+                style: display(
+                  14.5,
+                  weight: 700,
+                  em: .17,
+                  color: white ? Colors.white : tok.text,
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.only(left: 4),
-                child: Text('HUB', style: display(14.5, weight: 700, em: .17, color: tok.accent)),
+                child: Text(
+                  'HUB',
+                  style: display(14.5, weight: 700, em: .17, color: tok.accent),
+                ),
               ),
             ],
           ),
@@ -136,10 +152,21 @@ class Sidebar extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(user.firstName, style: sans(13.5, weight: 650, lh: 1.2, color: tok.text)),
+                          Text(
+                            user.firstName,
+                            style: sans(
+                              13.5,
+                              weight: 650,
+                              lh: 1.2,
+                              color: tok.text,
+                            ),
+                          ),
                           Padding(
                             padding: const EdgeInsets.only(top: 2),
-                            child: Text(user.title, style: sans(11.5, color: tok.muted)),
+                            child: Text(
+                              user.title,
+                              style: sans(11.5, color: tok.muted),
+                            ),
                           ),
                         ],
                       ),
@@ -156,9 +183,14 @@ class Sidebar extends StatelessWidget {
               child: Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
                     decoration: BoxDecoration(
-                      color: tok.dark ? const Color(0x24E0336B) : const Color(0x1AC8265A),
+                      color: tok.dark
+                          ? const Color(0x24E0336B)
+                          : const Color(0x1AC8265A),
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Row(
@@ -168,14 +200,22 @@ class Sidebar extends StatelessWidget {
                           width: 6,
                           height: 6,
                           decoration: BoxDecoration(
-                            color: tok.dark ? const Color(0xFFFF7FA5) : const Color(0xFFC8265A),
+                            color: tok.dark
+                                ? const Color(0xFFFF7FA5)
+                                : const Color(0xFFC8265A),
                             shape: BoxShape.circle,
                           ),
                         ),
                         const SizedBox(width: 6),
                         Text(
                           Seed.teams[user.team]!.name,
-                          style: sans(11.5, weight: 600, color: tok.dark ? const Color(0xFFFF7FA5) : const Color(0xFFC8265A)),
+                          style: sans(
+                            11.5,
+                            weight: 600,
+                            color: tok.dark
+                                ? const Color(0xFFFF7FA5)
+                                : const Color(0xFFC8265A),
+                          ),
                         ),
                       ],
                     ),
@@ -191,12 +231,16 @@ class Sidebar extends StatelessWidget {
                 for (final item in items)
                   _NavRow(
                     item: item,
-                    active: item.path == '/tasks' ? state.route.startsWith('/tasks') : state.route == item.path,
+                    active: item.path == '/tasks'
+                        ? state.route.startsWith('/tasks')
+                        : state.route == item.path,
                     count: item.path == '/requests'
-                        ? (state.requests.isEmpty ? null : state.requests.length)
+                        ? (state.requests.isEmpty
+                              ? null
+                              : state.requests.length)
                         : item.path == '/tasks'
-                            ? state.taskScope().length
-                            : null,
+                        ? state.taskScope().length
+                        : null,
                     caps: counts,
                     onTap: () => state.go(item.path),
                   ),
@@ -206,8 +250,13 @@ class Sidebar extends StatelessWidget {
           const Spacer(),
           Container(
             padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(border: Border(top: BorderSide(color: tok.line))),
-            child: Text('Prototype build · mock data', style: sans(11.5, color: tok.dim)),
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: tok.line)),
+            ),
+            child: Text(
+              'Prototype build · mock data',
+              style: sans(11.5, color: tok.dim),
+            ),
           ),
         ],
       ),
@@ -216,7 +265,13 @@ class Sidebar extends StatelessWidget {
 }
 
 class _NavRow extends StatelessWidget {
-  const _NavRow({required this.item, required this.active, required this.onTap, this.count, required this.caps});
+  const _NavRow({
+    required this.item,
+    required this.active,
+    required this.onTap,
+    this.count,
+    required this.caps,
+  });
 
   final NavItem item;
   final bool active;
@@ -233,9 +288,15 @@ class _NavRow extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 2),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
         decoration: BoxDecoration(
-          color: active ? (tok.dark ? const Color(0x12FFFFFF) : Colors.white) : Colors.transparent,
+          color: active
+              ? (tok.dark ? const Color(0x12FFFFFF) : Colors.white)
+              : Colors.transparent,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: active && tok.dark ? const Color(0x17FFFFFF) : Colors.transparent),
+          border: Border.all(
+            color: active && tok.dark
+                ? const Color(0x17FFFFFF)
+                : Colors.transparent,
+          ),
         ),
         child: Row(
           children: [
@@ -244,7 +305,12 @@ class _NavRow extends StatelessWidget {
             Expanded(
               child: Text(
                 item.label,
-                style: sans(14, weight: 500, em: -.01, color: active ? tok.text : tok.muted),
+                style: sans(
+                  14,
+                  weight: 500,
+                  em: -.01,
+                  color: active ? tok.text : tok.muted,
+                ),
               ),
             ),
             if (count != null) Text('$count', style: sans(11, color: tok.dim)),
@@ -270,22 +336,45 @@ class TopBar extends StatelessWidget {
     // Below the desktop breakpoint the page carries its own full-width action,
     // so the topbar keeps one primary action per screen instead of repeating it.
     if (isDesktop && path == '/tasks' && caps.createTask) {
-      action = Btn(label: 'New task', icon: 'plus', small: true, kind: BtnKind.primary, onTap: state.openCompose);
-    } else if (isDesktop && path == '/library' && (caps.manageLibrary || caps.createTask)) {
-      action = Btn(label: 'Upload', icon: 'upload', small: true, onTap: () => state.toast('Upload is disabled in the prototype'));
+      action = Btn(
+        label: 'New task',
+        icon: 'plus',
+        small: true,
+        kind: BtnKind.primary,
+        onTap: state.openCompose,
+      );
+    } else if (isDesktop &&
+        path == '/library' &&
+        (caps.manageLibrary || caps.createTask)) {
+      action = Btn(
+        label: 'Upload',
+        icon: 'upload',
+        small: true,
+        onTap: () => state.toast('Upload is disabled in the prototype'),
+      );
     }
     return ClipRect(
       child: BackdropFilter(
         filter: ui.ImageFilter.blur(sigmaX: 11, sigmaY: 11),
         child: Container(
-          padding: EdgeInsets.fromLTRB(isDesktop ? 30 : 18, isDesktop ? 18 : 14, isDesktop ? 30 : 18, isDesktop ? 14 : 12),
+          padding: EdgeInsets.fromLTRB(
+            isDesktop ? 30 : 18,
+            isDesktop ? 18 : 14,
+            isDesktop ? 30 : 18,
+            isDesktop ? 14 : 12,
+          ),
           decoration: BoxDecoration(
             color: tok.dark ? const Color(0xA807070A) : const Color(0x8CFFFFFF),
-            border: Border(bottom: BorderSide(color: tok.dark ? const Color(0x0FFFFFFF) : tok.line)),
+            border: Border(
+              bottom: BorderSide(
+                color: tok.dark ? const Color(0x0FFFFFFF) : tok.line,
+              ),
+            ),
           ),
           child: Row(
             children: [
-              if (!isDesktop && MediaQuery.sizeOf(context).width >= 700) const Brand(),
+              if (!isDesktop && MediaQuery.sizeOf(context).width >= 700)
+                const Brand(),
               Text(
                 state.pageTitle(path),
                 style: sans(
@@ -303,17 +392,31 @@ class TopBar extends StatelessWidget {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: tok.dark ? const Color(0x0FFFFFFF) : const Color(0x99FFFFFF),
+                    color: tok.dark
+                        ? const Color(0x0FFFFFFF)
+                        : const Color(0x99FFFFFF),
                     shape: BoxShape.circle,
-                    border: Border.all(color: tok.dark ? const Color(0x1AFFFFFF) : const Color(0xCCFFFFFF)),
+                    border: Border.all(
+                      color: tok.dark
+                          ? const Color(0x1AFFFFFF)
+                          : const Color(0xCCFFFFFF),
+                    ),
                   ),
                   child: Center(
-                    child: MhIcon(state.isDark ? 'sun' : 'moon', size: 17, color: tok.dark ? tok.muted : tok.text),
+                    child: MhIcon(
+                      state.isDark ? 'sun' : 'moon',
+                      size: 17,
+                      color: tok.dark ? tok.muted : tok.text,
+                    ),
                   ),
                 ),
               ),
               const SizedBox(width: 8),
-              IconBtn(icon: 'bell', dot: !state.notifRead, onTap: state.openNotifications),
+              IconBtn(
+                icon: 'bell',
+                dot: !state.notifRead,
+                onTap: state.openNotifications,
+              ),
               const SizedBox(width: 8),
               GestureDetector(
                 onTap: () => state.go('/profile'),
@@ -345,10 +448,26 @@ class TabBar extends StatelessWidget {
           decoration: BoxDecoration(
             color: tok.dark ? const Color(0xB8121218) : const Color(0xB3FFFFFF),
             borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: tok.dark ? const Color(0x1AFFFFFF) : const Color(0x121A121E)),
+            border: Border.all(
+              color: tok.dark
+                  ? const Color(0x1AFFFFFF)
+                  : const Color(0x121A121E),
+            ),
             boxShadow: tok.dark
-                ? const [BoxShadow(color: Color(0x8C000000), blurRadius: 50, offset: Offset(0, 18))]
-                : const [BoxShadow(color: Color(0x2E462846), blurRadius: 40, offset: Offset(0, 16))],
+                ? const [
+                    BoxShadow(
+                      color: Color(0x8C000000),
+                      blurRadius: 50,
+                      offset: Offset(0, 18),
+                    ),
+                  ]
+                : const [
+                    BoxShadow(
+                      color: Color(0x2E462846),
+                      blurRadius: 40,
+                      offset: Offset(0, 16),
+                    ),
+                  ],
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -356,7 +475,9 @@ class TabBar extends StatelessWidget {
               for (final item in items)
                 _TabItem(
                   item: item,
-                  active: item.path == '/tasks' ? state.route.startsWith('/tasks') : state.route == item.path,
+                  active: item.path == '/tasks'
+                      ? state.route.startsWith('/tasks')
+                      : state.route == item.path,
                   onTap: () => state.go(item.path),
                 ),
             ],
@@ -368,7 +489,11 @@ class TabBar extends StatelessWidget {
 }
 
 class _TabItem extends StatelessWidget {
-  const _TabItem({required this.item, required this.active, required this.onTap});
+  const _TabItem({
+    required this.item,
+    required this.active,
+    required this.onTap,
+  });
 
   final NavItem item;
   final bool active;
@@ -377,28 +502,48 @@ class _TabItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tok = MhTheme.colors(context);
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
-        height: 50,
-        padding: EdgeInsets.symmetric(horizontal: active ? 16 : 0),
-        width: active ? null : 46,
-        decoration: BoxDecoration(
-          gradient: active ? tok.gHot : null,
-          borderRadius: BorderRadius.circular(999),
-          boxShadow: active ? const [BoxShadow(color: Color(0x52FF4D6D), blurRadius: 22, offset: Offset(0, 8))] : null,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            MhIcon(item.icon, size: active ? 18 : 20, color: active ? Colors.white : tok.muted),
-            if (active) ...[
-              const SizedBox(width: 7),
-              Text(item.label, style: sans(11.5, weight: 650, color: Colors.white)),
+    return Semantics(
+      label: item.label,
+      button: true,
+      selected: active,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          height: 50,
+          padding: EdgeInsets.symmetric(horizontal: active ? 16 : 0),
+          width: active ? null : 46,
+          decoration: BoxDecoration(
+            gradient: active ? tok.gHot : null,
+            borderRadius: BorderRadius.circular(999),
+            boxShadow: active
+                ? const [
+                    BoxShadow(
+                      color: Color(0x52FF4D6D),
+                      blurRadius: 22,
+                      offset: Offset(0, 8),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              MhIcon(
+                item.icon,
+                size: active ? 18 : 20,
+                color: active ? Colors.white : tok.muted,
+              ),
+              if (active) ...[
+                const SizedBox(width: 7),
+                Text(
+                  item.label,
+                  style: sans(11.5, weight: 650, color: Colors.white),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -429,8 +574,18 @@ class ScreenFrame extends StatelessWidget {
     final isDesktop = MhTheme.of(context).isDesktop;
     final double headTop = headPad ? 32 : 0;
     final EdgeInsets pad = isDesktop
-        ? EdgeInsets.fromLTRB(flush ? 0 : 30, flush ? 0 : 8 + headTop, flush ? 0 : 30, 56)
-        : EdgeInsets.fromLTRB(flush ? 0 : 18, flush ? 0 : 6 + headTop, flush ? 0 : 18, 112);
+        ? EdgeInsets.fromLTRB(
+            flush ? 0 : 30,
+            flush ? 0 : 8 + headTop,
+            flush ? 0 : 30,
+            56,
+          )
+        : EdgeInsets.fromLTRB(
+            flush ? 0 : 18,
+            flush ? 0 : 6 + headTop,
+            flush ? 0 : 18,
+            112,
+          );
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 1140),
