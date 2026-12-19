@@ -83,10 +83,30 @@ has been corrected in the app.
   width. The chat also opens scrolled to the newest message, which the app now
   does too.
 
+- **Pills.** Every pill in the prototype is `height:23px`, `border-radius:7px`,
+  `padding:0 9px`, 12px/600 text with 5px dot (`overhaul.css` lifts the font to
+  12px). The app had 25px tall, fully rounded pills with 10.5px text. Overdue
+  pills use the prototype's `#ff8a72` on `rgba(224,52,47,.12)`.
+- **Sidebar identity.** `.side-id` is a card: 140deg gradient from
+  `rgba(255,90,46,.16)` to `rgba(124,77,214,.14)`, hairline white border,
+  radius 16, 12px padding, 13.5px/650 name, 11.5px muted role. The team chip
+  below it is a pill in `#ff7fa5` on `rgba(224,51,107,.14)`.
+- **Desktop heroes.** `.detail-hero` and `.course-hero` are 300px tall with a
+  20px radius from 1000px up (186px and 158px respectively on phones). The app
+  had them at 250px and 158px on desktop.
+- **Admin stats.** All four `.ast` tiles are the same plain card (radius
+  `--r-card`, padding 15/15/13, `rgba(255,255,255,.05)`); the app made the first
+  one a gradient hero. Team progress fills are `linear-gradient(90deg, accent,
+  #ff3d76)`; the app was filling with accent to `#ff8a5c`.
+- **Copy.** The sample-work chip on the application screen reads "Ready", not
+  the status label "Done".
+
 ## Still to compare
 
-- Task detail, admin, requests, and the guest course, application and status
-  screens at desktop.
+- Admin overview, requests and task detail at desktop, against the live page.
 - Every screen at 390x844, and every screen in the light theme.
 - Home's hero block is taller in the app than in the page; the team roster rows
   are about 9px shorter. Both are layout geometry, still open.
+- Application screen vertical rhythm: the prototype's fields sit lower (TEAM
+  label at 196, button at 655) than the app's (197, 605), mostly because the
+  sample-work drop is 89px tall in the page against 56px in the app.
