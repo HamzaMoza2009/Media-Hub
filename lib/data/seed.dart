@@ -67,6 +67,9 @@ class Seed {
             desc: p.title,
             assignee: s.assignee.isEmpty ? null : s.assignee,
             status: s.status,
+            leaderStatus: s.status == 'review'
+                ? 'pending'
+                : (s.status == 'done' ? 'approved' : 'none'),
             priority: p.priority,
             deadline: p.deadline,
             due: p.due,

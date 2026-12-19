@@ -813,6 +813,16 @@ class AppState extends ChangeNotifier {
           ? 'Sent back for revision.'
           : note.trim();
       _syncTree(t);
+      if (t.isSubtask) {
+        // Reopening a subtask takes the tree out of Miss Maha's revision
+        // queue: the tree waits on this subtask again.
+        final p = task(t.parentId);
+        if (p != null && p.finalStatus == 'revision') {
+          p.finalStatus = 'none';
+          p.leaderStatus = 'pending';
+          p.status = 'progress';
+        }
+      }
       toast('Sent back to the member for revision');
     }
     notifyListeners();

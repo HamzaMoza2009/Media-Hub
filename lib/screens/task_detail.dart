@@ -764,6 +764,14 @@ class _SubtaskRow extends StatelessWidget {
     final state = AppStateScope.of(context);
     final tok = MhTheme.colors(context);
     final done = subtask.status == 'done';
+    // The real task behind this row: tapping a row opens it, and the lead's
+    // approve and reopen are explicit actions on the row itself.
+    final pos = task.subtasks.indexOf(subtask) + 1;
+    Task? child;
+    for (final k in state.subtasksOf(task.id)) {
+      if (k.treePos == pos) child = k;
+    }
+    final u = state.user;
     final label = done
         ? 'done'
         : subtask.status == 'progress'
@@ -772,8 +780,8 @@ class _SubtaskRow extends StatelessWidget {
         ? 'in review'
         : 'to do';
     return GestureDetector(
-      onTap: () => state.isLead && state.subtasksOf(task.id).isNotEmpty
-          ? state.reopenSubtask(task.id, subtask.id)
+      onTap: () => child != null
+          ? state.go('/tasks/${child.id}')
           : state.toggleSubtask(task.id, subtask.id),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
@@ -828,6 +836,22 @@ class _SubtaskRow extends StatelessWidget {
                 ],
               ),
             ),
+            if (child != null && state.isLead && (u?.role == 'admin' || child.team == u?.team)) ...[
+              const SizedBox(width: 6),
+              if (child.leaderStatus == 'pending')
+                Btn(
+                  label: 'Approve',
+                  small: true,
+                  kind: BtnKind.primary,
+                  onTap: () => state.leaderDecide(child!.id, true),
+                )
+              else if (child.status == 'done')
+                Btn(
+                  label: 'Reopen',
+                  small: true,
+                  onTap: () => state.openRevisionNote(child!.id),
+                ),
+            ],
             const SizedBox(width: 8),
             StatusPill(subtask.status),
           ],
