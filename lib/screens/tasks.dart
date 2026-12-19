@@ -197,7 +197,10 @@ class TasksScreen extends StatelessWidget {
 
     return Stack(
       children: [
-        ScreenFrame(slivers: [content]),
+        ScreenFrame(
+          headPad: true,
+          slivers: [content],
+        ),
         if (sheetId != null) TaskDetailSheet(taskId: sheetId),
       ],
     );

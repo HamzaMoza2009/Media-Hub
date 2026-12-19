@@ -216,6 +216,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     );
 
     return ScreenFrame(
+      headPad: true,
       slivers: [
         header,
         segment,

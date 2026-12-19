@@ -20,6 +20,7 @@ class TeamScreen extends StatelessWidget {
     final pool = state.tasks.where((t) => t.assignee == null && t.status != 'done' && (caps.teamScope == 'all' || t.team == user.team)).toList();
 
     return ScreenFrame(
+      headPad: true,
       slivers: [
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,

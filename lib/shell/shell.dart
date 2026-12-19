@@ -411,18 +411,24 @@ class ScreenFrame extends StatelessWidget {
     required this.slivers,
     this.flush = false,
     this.controller,
+    this.headPad = false,
   });
 
   final List<Widget> slivers;
   final bool flush;
   final ScrollController? controller;
 
+  /// Screens that open with a `.page-head` get the page's extra
+  /// `margin:8px` + `padding:24px` (22px on phones) above the eyebrow.
+  final bool headPad;
+
   @override
   Widget build(BuildContext context) {
     final isDesktop = MhTheme.of(context).isDesktop;
+    final double headTop = headPad ? 24 : 0;
     final EdgeInsets pad = isDesktop
-        ? EdgeInsets.fromLTRB(flush ? 0 : 30, flush ? 0 : 8, flush ? 0 : 30, 56)
-        : EdgeInsets.fromLTRB(flush ? 0 : 18, flush ? 0 : 6, flush ? 0 : 18, 112);
+        ? EdgeInsets.fromLTRB(flush ? 0 : 30, flush ? 0 : 8 + headTop, flush ? 0 : 30, 56)
+        : EdgeInsets.fromLTRB(flush ? 0 : 18, flush ? 0 : 6 + headTop, flush ? 0 : 18, 112);
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 1140),

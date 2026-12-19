@@ -21,6 +21,7 @@ class AdminScreen extends StatelessWidget {
     final done = all.where((t) => t.status == 'done').length;
 
     return ScreenFrame(
+      headPad: true,
       slivers: [
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
