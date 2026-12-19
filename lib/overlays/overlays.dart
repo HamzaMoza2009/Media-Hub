@@ -23,9 +23,10 @@ class OverlayHost extends StatelessWidget {
 }
 
 class _SheetFrame extends StatelessWidget {
-  const _SheetFrame({required this.child, this.maxHeightFactor = .94});
+  const _SheetFrame({required this.child, required this.onClose, this.maxHeightFactor = .94});
 
   final Widget child;
+  final VoidCallback onClose;
   final double maxHeightFactor;
 
   @override
@@ -36,7 +37,7 @@ class _SheetFrame extends StatelessWidget {
       children: [
         Positioned.fill(
           child: GestureDetector(
-            onTap: () {},
+            onTap: onClose,
             child: Container(color: tok.overlay),
           ),
         ),
@@ -144,13 +145,14 @@ class _ComposeSheet extends StatefulWidget {
 }
 
 class _ComposeSheetState extends State<_ComposeSheet> {
-  late final TextEditingController _title;
-  late final TextEditingController _desc;
-  late final TextEditingController _due;
+  TextEditingController? _title;
+  TextEditingController? _desc;
+  TextEditingController? _due;
 
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_title != null) return;
     final draft = AppStateScope.of(context).compose;
     _title = TextEditingController(text: draft?.title ?? '');
     _desc = TextEditingController(text: draft?.desc ?? '');
@@ -159,9 +161,9 @@ class _ComposeSheetState extends State<_ComposeSheet> {
 
   @override
   void dispose() {
-    _title.dispose();
-    _desc.dispose();
-    _due.dispose();
+    _title?.dispose();
+    _desc?.dispose();
+    _due?.dispose();
     super.dispose();
   }
 
@@ -240,6 +242,7 @@ class _ComposeSheetState extends State<_ComposeSheet> {
     }
 
     return _SheetFrame(
+      onClose: state.closeCompose,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -377,18 +380,20 @@ class _ShareSheet extends StatefulWidget {
 }
 
 class _ShareSheetState extends State<_ShareSheet> {
-  late final TextEditingController _caption;
+  TextEditingController? _captionController;
   bool _copied = false;
 
+  TextEditingController get _caption => _captionController!;
+
   @override
-  void initState() {
-    super.initState();
-    _caption = TextEditingController(text: AppStateScope.of(context).share?.caption ?? '');
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _captionController ??= TextEditingController(text: AppStateScope.of(context).share?.caption ?? '');
   }
 
   @override
   void dispose() {
-    _caption.dispose();
+    _captionController?.dispose();
     super.dispose();
   }
 
@@ -400,6 +405,7 @@ class _ShareSheetState extends State<_ShareSheet> {
     if (share == null) return const SizedBox.shrink();
 
     return _SheetFrame(
+      onClose: state.closeCompose,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -561,6 +567,7 @@ class _NotifSheet extends StatelessWidget {
     final tok = MhTheme.colors(context);
     final list = state.notifications();
     return _SheetFrame(
+      onClose: state.closeNotifications,
       maxHeightFactor: .82,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

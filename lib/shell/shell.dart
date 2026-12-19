@@ -17,8 +17,6 @@ class Shell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = AppStateScope.of(context);
-    final tok = MhTheme.colors(context);
     if (!isDesktop) {
       return Stack(
         children: [

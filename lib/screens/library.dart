@@ -8,8 +8,21 @@ import '../theme/tokens.dart';
 import '../widgets/common.dart';
 import '../widgets/icons.dart';
 
-class LibraryScreen extends StatelessWidget {
+class LibraryScreen extends StatefulWidget {
   const LibraryScreen({super.key});
+
+  @override
+  State<LibraryScreen> createState() => _LibraryScreenState();
+}
+
+class _LibraryScreenState extends State<LibraryScreen> {
+  final TextEditingController _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -110,7 +123,7 @@ class LibraryScreen extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: TextField(
-                  controller: TextEditingController(text: state.query),
+                  controller: _search,
                   onChanged: state.setQuery,
                   style: sans(13, color: tok.text),
                   decoration: InputDecoration(

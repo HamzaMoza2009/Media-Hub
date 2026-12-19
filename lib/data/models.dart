@@ -1,5 +1,5 @@
-/// The prototype's data shapes. Fields the prototype mutates (a task's owner,
-/// a task's status, a subtask's status) are mutable here too.
+// The prototype's data shapes. Fields the prototype mutates (a task's owner,
+// a task's status, a subtask's status) are mutable here too.
 
 class Person {
   const Person({

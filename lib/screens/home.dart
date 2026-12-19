@@ -186,7 +186,6 @@ class _Hero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
-    final tok = MhTheme.colors(context);
     final isDesktop = MhTheme.of(context).isDesktop;
     final bits = hero.shortTitle.split(' ');
     final lastWord = bits.length > 1 ? bits.removeLast() : '';
@@ -333,7 +332,6 @@ class _Overlap extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
     final tok = MhTheme.colors(context);
-    final isDesktop = MhTheme.of(context).isDesktop;
     return Container(
       margin: const EdgeInsets.only(top: 12),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -701,7 +699,7 @@ class _ShootGrid extends StatelessWidget {
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           itemCount: cards.length,
-          separatorBuilder: (_, __) => const SizedBox(width: 12),
+          separatorBuilder: (_, _) => const SizedBox(width: 12),
           itemBuilder: (_, i) => SizedBox(width: 236, child: cards[i]),
         ),
       );
@@ -900,7 +898,6 @@ class _ReelSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tok = MhTheme.colors(context);
     const frames = [
       ['shoot-track', 'Sports day'],
       ['shoot-concert', 'Winter concert'],

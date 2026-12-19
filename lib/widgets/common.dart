@@ -434,7 +434,7 @@ class SectionHead extends StatelessWidget {
         children: [
           Text(label, style: display(12.5, weight: 600, em: .01, color: tok.text)),
           const Spacer(),
-          if (trailing != null) trailing!,
+          ?trailing,
         ],
       ),
     );
@@ -750,8 +750,6 @@ class HtmlBubble extends StatelessWidget {
     if (listMatch != null) {
       intro = body.substring(0, listMatch.start);
       final items = RegExp(r'<li>([\s\S]*?)</li>').allMatches(listMatch.group(1)!).map((m) => m.group(1)!).toList();
-      final after = body.substring(listMatch.end);
-      if (after.trim().isNotEmpty) intro = '$intro';
       _addParagraph(blocks, intro, base, bold, tok);
       if (items.isNotEmpty) {
         blocks.add(Padding(

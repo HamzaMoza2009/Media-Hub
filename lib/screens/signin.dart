@@ -283,7 +283,7 @@ class _SkeletonScreenState extends State<SkeletonScreen> with SingleTickerProvid
               const SizedBox(height: 18),
               _Shimmer(height: 300, radius: 28, controller: _controller),
               const SizedBox(height: 12),
-              for (final width in [.72, .58, .66])
+              for (var i = 0; i < 3; i++)
                 Padding(
                   padding: const EdgeInsets.only(top: 10),
                   child: _Shimmer(height: 66, radius: 26, controller: _controller),

@@ -14,7 +14,6 @@ class TaskDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = AppStateScope.of(context);
     final isDesktop = MhTheme.of(context).isDesktop;
     return _TaskDetailBody(taskId: taskId, inSheet: false, isDesktop: isDesktop);
   }
@@ -342,7 +341,7 @@ class _TaskDetailBody extends StatelessWidget {
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: task.attachments.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 9),
+            separatorBuilder: (_, _) => const SizedBox(width: 9),
             itemBuilder: (context, index) {
               final a = task.attachments[index];
               return SizedBox(
@@ -711,7 +710,6 @@ class _Segment extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tok = MhTheme.colors(context);
     if (status == 'progress') {
       return ClipRRect(
         borderRadius: BorderRadius.circular(4),
