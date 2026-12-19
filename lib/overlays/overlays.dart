@@ -37,20 +37,19 @@ class _SheetFrame extends StatelessWidget {
         Positioned.fill(
           child: GestureDetector(
             onTap: onClose,
-            child: Container(color: tok.overlay),
+            child: BackdropFilter(
+              filter: ui.ImageFilter.blur(sigmaX: 4, sigmaY: 4),
+              child: Container(color: tok.overlay),
+            ),
           ),
         ),
         Positioned(
-          left: isDesktop ? null : 0,
-          right: isDesktop ? null : 0,
+          left: 0,
+          right: 0,
           bottom: isDesktop ? 26 : 0,
-          width: isDesktop ? 452 : null,
           child: isDesktop
               ? Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 452),
-                    child: _glass(context, tok, child),
-                  ),
+                  child: SizedBox(width: 452, child: _glass(context, tok, child)),
                 )
               : _glass(context, tok, child),
         ),
@@ -60,21 +59,25 @@ class _SheetFrame extends StatelessWidget {
 
   Widget _glass(BuildContext context, Tok tok, Widget child) {
     final height = MediaQuery.of(context).size.height;
+    final wide = MediaQuery.of(context).size.width >= 1000;
+    const sheetRadius = Radius.circular(22);
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: height * maxHeightFactor),
       child: ClipRRect(
         borderRadius: BorderRadius.only(
-          topLeft: const Radius.circular(R.screen),
-          topRight: const Radius.circular(R.screen),
-          bottomLeft: Radius.circular(MediaQuery.of(context).size.width >= 1000 ? R.screen : 0),
-          bottomRight: Radius.circular(MediaQuery.of(context).size.width >= 1000 ? R.screen : 0),
+          topLeft: sheetRadius,
+          topRight: sheetRadius,
+          bottomLeft: wide ? sheetRadius : Radius.zero,
+          bottomRight: wide ? sheetRadius : Radius.zero,
         ),
         child: BackdropFilter(
           filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14),
           child: Container(
             decoration: BoxDecoration(
               color: tok.dark ? const Color(0xE6100F16) : tok.glassSheet,
-              border: Border(top: BorderSide(color: tok.dark ? const Color(0x1FFFFFFF) : const Color(0x1A1A121E))),
+              border: wide
+                  ? Border.all(color: tok.dark ? const Color(0x1FFFFFFF) : const Color(0x1A1A121E))
+                  : Border(top: BorderSide(color: tok.dark ? const Color(0x1FFFFFFF) : const Color(0x1A1A121E))),
               boxShadow: const [BoxShadow(color: Color(0xA6000000), blurRadius: 60, offset: Offset(0, -24))],
             ),
             child: SingleChildScrollView(
