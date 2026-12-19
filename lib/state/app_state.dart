@@ -381,6 +381,32 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  // ---------------- revision note --------------
+  /// Set while the leader is writing feedback for a revision. The note sheet
+  /// lives in the overlay host so it never leaves the app's own styling.
+  String? revisionTaskId;
+
+  void openRevisionNote(String id) {
+    revisionTaskId = id;
+    notifyListeners();
+  }
+
+  void closeRevisionNote() {
+    revisionTaskId = null;
+    notifyListeners();
+  }
+
+  void sendRevisionNote(String note) {
+    final id = revisionTaskId;
+    if (id == null) return;
+    if (note.trim().isEmpty) {
+      toast('Add a note so the team knows what to change');
+      return;
+    }
+    revisionTaskId = null;
+    leaderDecide(id, false, note: note.trim());
+  }
+
   void openCompose() {
     final u = user;
     final draft = ComposeDraft();

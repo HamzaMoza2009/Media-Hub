@@ -14,6 +14,7 @@ class OverlayHost extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
+    if (state.revisionTaskId != null) return const _RevisionSheet();
     if (state.share != null) return const _ShareSheet();
     if (state.notifOpen) return const _NotifSheet();
     return const SizedBox.shrink();
@@ -423,6 +424,106 @@ class _NotifSheet extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _RevisionSheet extends StatefulWidget {
+  const _RevisionSheet();
+
+  @override
+  State<_RevisionSheet> createState() => _RevisionSheetState();
+}
+
+class _RevisionSheetState extends State<_RevisionSheet> {
+  final TextEditingController _note = TextEditingController();
+  bool _missing = false;
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppStateScope.of(context);
+    final tok = MhTheme.colors(context);
+    final task = state.task(state.revisionTaskId ?? '');
+    final member = task == null
+        ? 'the team'
+        : state.person(task.memberId.isEmpty ? (task.assignee ?? task.leaderId) : task.memberId).firstName;
+    return _SheetFrame(
+      onClose: state.closeRevisionNote,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _Grab(),
+            Text('SEND IT BACK', style: sans(9.5, weight: 700, em: .12, color: tok.dim)),
+            const SizedBox(height: 6),
+            Text('Revision note', style: display(19, color: tok.text)),
+            const SizedBox(height: 6),
+            Text(
+              task == null ? 'This goes back to the team.' : '${task.title} goes back to $member with your feedback.',
+              style: sans(12, lh: 1.5, color: tok.muted),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              decoration: BoxDecoration(
+                color: tok.field,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: _missing ? tok.accent : tok.line),
+              ),
+              child: TextField(
+                controller: _note,
+                autofocus: true,
+                maxLines: 3,
+                style: sans(12.5, lh: 1.5, color: tok.text),
+                decoration: InputDecoration(
+                  isDense: true,
+                  border: InputBorder.none,
+                  hintText: 'What has to change before this can go to Miss Maha?',
+                  hintStyle: sans(12.5, lh: 1.5, color: tok.dim),
+                ),
+                onChanged: (_) {
+                  if (_missing) setState(() => _missing = false);
+                },
+              ),
+            ),
+            if (_missing) ...[
+              const SizedBox(height: 7),
+              Text('A revision needs a note.', style: sans(11.5, weight: 600, color: tok.accent)),
+            ],
+            const SizedBox(height: 13),
+            Row(
+              children: [
+                Expanded(
+                  child: Btn(label: 'Cancel', block: true, onTap: state.closeRevisionNote),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Btn(
+                    label: 'Send revision',
+                    icon: 'undo',
+                    kind: BtnKind.primary,
+                    block: true,
+                    onTap: () {
+                      if (_note.text.trim().isEmpty) {
+                        setState(() => _missing = true);
+                        return;
+                      }
+                      state.sendRevisionNote(_note.text);
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
