@@ -48,6 +48,8 @@ class ComposeDraft {
   String type = 'normal';
   String team = 'design';
   String due = '';
+  String priority = 'medium';
+  List<Attachment> files = <Attachment>[];
 }
 
 class ShareDraft {
@@ -194,8 +196,8 @@ class AppState extends ChangeNotifier {
   static const Map<String, List<String>> _routes = {
     'guest': ['/home', '/course', '/status', '/apply', '/assistant', '/profile'],
     'member': ['/home', '/tasks', '/library', '/team', '/assistant', '/profile'],
-    'lead': ['/home', '/tasks', '/library', '/team', '/assistant', '/profile'],
-    'admin': ['/home', '/tasks', '/library', '/team', '/assistant', '/admin', '/requests', '/profile'],
+    'lead': ['/home', '/tasks', '/new-task', '/library', '/team', '/assistant', '/profile'],
+    'admin': ['/home', '/tasks', '/new-task', '/library', '/team', '/assistant', '/admin', '/requests', '/profile'],
   };
 
   bool canVisit(String path) {
@@ -212,6 +214,7 @@ class AppState extends ChangeNotifier {
     const titles = {
       '/home': 'Home',
       '/tasks': 'Tasks',
+      '/new-task': 'New task',
       '/library': 'Library',
       '/team': 'Team',
       '/assistant': 'Assistant',
@@ -356,6 +359,11 @@ class AppState extends ChangeNotifier {
     const order = ['todo', 'progress', 'review', 'done'];
     final i = order.indexOf(t.status);
     t.status = order[(i + dir + 4) % 4];
+    if (t.status == 'review') {
+      if (t.leaderStatus == 'revision') t.versions++;
+      t.leaderStatus = 'pending';
+      t.submitted = nowLabel();
+    }
     const label = {'todo': 'To do', 'progress': 'In progress', 'review': 'In review', 'done': 'Done'};
     final title = t.title.length > 24 ? '${t.title.substring(0, 24)}…' : t.title;
     toast('$title → ${label[t.status]}');
@@ -368,11 +376,12 @@ class AppState extends ChangeNotifier {
     draft.team = (u != null && Seed.teams.containsKey(u.team)) ? u.team : 'design';
     compose = draft;
     notifyListeners();
+    go('/new-task');
   }
 
   void closeCompose() {
     compose = null;
-    notifyListeners();
+    go('/tasks');
   }
 
   static String fmtDue(String iso) {
@@ -398,21 +407,104 @@ class AppState extends ChangeNotifier {
         desc: c.desc.trim().isEmpty ? 'No description yet.' : c.desc.trim(),
         assignee: null,
         status: 'todo',
-        priority: 'medium',
+        priority: c.priority,
         deadline: fmtDue(c.due),
         due: c.due,
         image: 'assets/img/shoot-bookfair.jpg',
         subtasks: <Subtask>[],
         comments: const [],
-        attachments: const [],
+        attachments: List<Attachment>.of(c.files),
       ),
     );
     final wasTree = c.type == 'tree';
     compose = null;
     taskSheet = null;
     filter = 'all';
-    toast(wasTree ? 'Tree task created — add its first subtask' : 'Task created');
+    toast(wasTree ? 'Tree task created — it is in the open pool' : 'Task created — it is in the open pool');
     go('/tasks');
+  }
+
+  // ---------------- review pipeline --------------
+  /// Every department a task touches: its own team plus the teams of the
+  /// people who own its subtasks.
+  List<String> deptsOf(Task t) {
+    final out = <String>[t.team];
+    for (final s in t.subtasks) {
+      final team = person(s.assignee).team;
+      if (Seed.teams.containsKey(team) && !out.contains(team)) out.add(team);
+    }
+    for (final d in t.teams) {
+      if (Seed.teams.containsKey(d) && !out.contains(d)) out.add(d);
+    }
+    return out;
+  }
+
+  List<Task> get leaderQueue {
+    final u = user;
+    if (u == null) return const [];
+    return tasks.where((t) => t.leaderStatus == 'pending' && (u.role == 'admin' || t.team == u.team)).toList();
+  }
+
+  List<Task> get finalQueue => tasks.where((t) => t.finalStatus == 'awaiting').toList();
+
+  List<Task> get revisionQueue => tasks.where((t) => t.finalStatus == 'revision').toList();
+
+  List<Task> get approvedQueue =>
+      tasks.where((t) => t.finalStatus == 'approved' || (t.status == 'done' && t.finalStatus != 'revision')).toList();
+
+  static String nowLabel() {
+    final d = DateTime.now();
+    final h = d.hour.toString().padLeft(2, '0');
+    final m = d.minute.toString().padLeft(2, '0');
+    return 'Today $h:$m';
+  }
+
+  void submitForReview(String id) {
+    final t = task(id);
+    if (t == null) return;
+    if (t.leaderStatus == 'revision' || t.finalStatus == 'revision') t.versions++;
+    t.status = 'review';
+    t.leaderStatus = 'pending';
+    t.submitted = nowLabel();
+    toast('Sent to ${person(t.leaderId).firstName == 'Unassigned' ? 'the team leader' : person(t.leaderId).firstName} for review');
+    notifyListeners();
+  }
+
+  void leaderDecide(String id, bool approve, {String note = ''}) {
+    final t = task(id);
+    if (t == null) return;
+    if (approve) {
+      t.leaderStatus = 'approved';
+      t.finalStatus = 'awaiting';
+      t.status = 'review';
+      t.leaderNote = note.trim().isEmpty ? 'Approved by the team leader.' : note.trim();
+      toast('Approved — sent to Miss Maha for final approval');
+    } else {
+      t.leaderStatus = 'revision';
+      t.finalStatus = 'none';
+      t.status = 'progress';
+      t.leaderNote = note.trim().isEmpty ? 'Sent back for revision.' : note.trim();
+      toast('Sent back to the member for revision');
+    }
+    notifyListeners();
+  }
+
+  void finalDecide(String id, bool approve, {String note = ''}) {
+    final t = task(id);
+    if (t == null) return;
+    if (approve) {
+      t.finalStatus = 'approved';
+      t.status = 'done';
+      if (note.trim().isNotEmpty) t.finalNote = note.trim();
+      toast('Final approval given — ${t.shortTitle} is done');
+    } else {
+      t.finalStatus = 'revision';
+      t.leaderStatus = 'revision';
+      t.status = 'progress';
+      t.finalNote = note.trim();
+      toast('Revision requested — back to the team leader');
+    }
+    notifyListeners();
   }
 
   // ---------------- share ----------------
@@ -494,18 +586,23 @@ class AppState extends ChangeNotifier {
   }
 
   // ---------------- approvals ----------------
-  void resolveRequest(String id, bool approve) {
+  void resolveRequest(String id, bool approve, {String? team, String? role}) {
     JoinRequest? r;
     for (final item in requests) {
       if (item.id == id) r = item;
     }
     requests = requests.where((x) => x.id != id).toList();
     notifyListeners();
-    toast(r == null
-        ? 'Done'
-        : (approve
-            ? '${person(r.person).firstName} added to ${Seed.teams[r.team]!.name}'
-            : 'Request declined'));
+    if (r == null) {
+      toast('Done');
+      return;
+    }
+    if (!approve) {
+      toast('Request declined');
+      return;
+    }
+    final t = team ?? r.team;
+    toast('${person(r.person).firstName} added to ${Seed.teams[t]!.name}${role == 'lead' ? ' as Team Leader' : ''}');
   }
 
   // ---------------- assistant ----------------

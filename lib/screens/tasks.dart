@@ -103,6 +103,10 @@ class TasksScreen extends StatelessWidget {
           const SizedBox(height: 14),
           Btn(label: 'New task', icon: 'plus', kind: BtnKind.primary, block: true, onTap: state.openCompose),
         ],
+        if (user.role == 'lead' && state.leaderQueue.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          const _LeaderStrip(),
+        ],
         if (list.isNotEmpty) ...[
           const SizedBox(height: 12),
           Container(
@@ -145,7 +149,7 @@ class TasksScreen extends StatelessWidget {
           const SizedBox(height: 6),
           Text('Nobody owns these yet. Claim one and it lands in your own work.', style: sans(11, color: tok.dim)),
           const SizedBox(height: 10),
-          for (final t in pool) _PoolCard(task: t),
+          _Grid(children: [for (final t in pool) _TaskCard(task: t, pool: true)]),
         ],
         for (final lane in lanes) ...[
           const SizedBox(height: 20),
@@ -180,7 +184,7 @@ class TasksScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          for (final t in (lane[2] as List<Task>)) _SwipeWrap(task: t),
+          _Grid(children: [for (final t in (lane[2] as List<Task>)) _SwipeWrap(task: t)]),
         ],
         if (list.isEmpty) ...[
           const SizedBox(height: 16),
@@ -288,95 +292,6 @@ class _Chip extends StatelessWidget {
             Text('$count', style: sans(10, color: on ? tok.bg.withValues(alpha: .6) : tok.dim)),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _PoolCard extends StatelessWidget {
-  const _PoolCard({required this.task});
-
-  final Task task;
-
-  @override
-  Widget build(BuildContext context) {
-    final state = AppStateScope.of(context);
-    final tok = MhTheme.colors(context);
-    final progress = state.progressOf(task);
-    final late = task.deadline.startsWith('Overdue');
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: tok.dark ? const Color(0x0AFFFFFF) : Colors.white,
-        borderRadius: BorderRadius.circular(R.taskCard),
-        border: Border.all(color: tok.dark ? const Color(0x14FFFFFF) : tok.line),
-        boxShadow: tok.dark ? null : tok.shadow1,
-      ),
-      child: Row(
-        children: [
-          GestureDetector(
-            onTap: () => state.go('/tasks/${task.id}'),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (task.image != null)
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: SizedBox(
-                      width: 56,
-                      height: 56,
-                      child: Image.asset(task.image!, fit: BoxFit.cover),
-                    ),
-                  )
-                else
-                  Container(
-                    width: 56,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      color: tok.dark ? const Color(0x0DFFFFFF) : const Color(0x0A1A121E),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: tok.line),
-                    ),
-                    child: Center(child: MhIcon('file', size: 20, color: tok.muted)),
-                  ),
-                const SizedBox(width: 11),
-                SizedBox(
-                  width: 0,
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: GestureDetector(
-              onTap: () => state.go('/tasks/${task.id}'),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 4,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      TeamTag(task.team),
-                      if (task.isTree) const TeamTag('', tree: true),
-                      if (late) const OverduePill(),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Text(task.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: sans(13.5, weight: 600, color: tok.text)),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${task.deadline}${progress == null ? '' : (progress.total == 0 ? ' · no subtasks yet' : ' · ${progress.done}/${progress.total} subtasks')}',
-                    style: sans(11, color: tok.dim),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Btn(label: 'Claim', icon: 'plus', small: true, kind: BtnKind.primary, onTap: () => state.claimTask(task.id)),
-        ],
       ),
     );
   }
@@ -494,18 +409,45 @@ class _SwipeWrapState extends State<_SwipeWrap> {
   }
 }
 
+class _Grid extends StatelessWidget {
+  const _Grid({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDesktop = MhTheme.of(context).isDesktop;
+    if (!isDesktop) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children);
+    }
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const gap = 12.0;
+        final w = (constraints.maxWidth - gap) / 2;
+        return Wrap(
+          spacing: gap,
+          runSpacing: 12,
+          children: [for (final c in children) SizedBox(width: w, child: c)],
+        );
+      },
+    );
+  }
+}
+
 class _TaskCard extends StatelessWidget {
-  const _TaskCard({required this.task});
+  const _TaskCard({required this.task, this.pool = false});
 
   final Task task;
+  final bool pool;
 
   @override
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
     final tok = MhTheme.colors(context);
-    final progress = state.progressOf(task);
     final who = state.person(task.assignee);
     final late = task.deadline.startsWith('Overdue');
+    final depts = state.deptsOf(task);
+
     return GestureDetector(
       onTap: () => state.go('/tasks/${task.id}'),
       child: Container(
@@ -523,108 +465,297 @@ class _TaskCard extends StatelessWidget {
             children: [
               Positioned(left: 0, top: 0, bottom: 0, width: 4, child: Container(color: tok.team(task.team))),
               Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.fromLTRB(15, 13, 13, 12),
                 child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (task.image != null)
-                  SizedBox(
-                    width: 56,
-                    height: 56,
-                    child: Stack(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: Image.asset(task.image!, width: 56, height: 56, fit: BoxFit.cover),
-                        ),
-                        if (task.isTree)
-                          const Positioned.fill(
-                            child: Center(
-                              child: SizedBox(width: 22, height: 22, child: PlayDot(small: true)),
+                        if (task.image != null)
+                          SizedBox(
+                            width: 52,
+                            height: 52,
+                            child: Stack(
+                              children: [
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(11),
+                                  child: Image.asset(task.image!, width: 52, height: 52, fit: BoxFit.cover),
+                                ),
+                                if (task.isTree)
+                                  const Positioned.fill(
+                                    child: Center(
+                                      child: SizedBox(width: 20, height: 20, child: PlayDot(small: true)),
+                                    ),
+                                  ),
+                              ],
                             ),
+                          )
+                        else
+                          Container(
+                            width: 52,
+                            height: 52,
+                            decoration: BoxDecoration(
+                              color: tok.dark ? const Color(0x0DFFFFFF) : const Color(0x0A1A121E),
+                              borderRadius: BorderRadius.circular(11),
+                              border: Border.all(color: tok.line),
+                            ),
+                            child: Center(child: MhIcon('file', size: 19, color: tok.muted)),
                           ),
+                        const SizedBox(width: 11),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Wrap(
+                                spacing: 5,
+                                runSpacing: 4,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  if (task.isTree) const TeamTag('', tree: true) else _TypeChip('Normal', tok.muted),
+                                  _PriChip(task.priority),
+                                  for (final d in depts.take(3)) TeamTag(d),
+                                  if (late) const OverduePill(),
+                                ],
+                              ),
+                              const SizedBox(height: 7),
+                              Text(
+                                task.title,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: sans(15.5, weight: 650, em: -.015, lh: 1.28, color: tok.text),
+                              ),
+                              const SizedBox(height: 7),
+                              Row(
+                                children: [
+                                  if (task.assignee != null) ...[
+                                    Av(who, size: 'xs'),
+                                    const SizedBox(width: 6),
+                                  ],
+                                  Text(
+                                    task.assignee == null ? 'Unowned' : who.firstName,
+                                    style: sans(11, color: tok.dim),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Container(
+                                    width: 2,
+                                    height: 2,
+                                    decoration: BoxDecoration(color: tok.dim, shape: BoxShape.circle),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(task.deadline, style: sans(11, color: tok.dim)),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
                       ],
                     ),
-                  )
-                else
-                  Container(
-                    width: 56,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      color: tok.dark ? const Color(0x0DFFFFFF) : const Color(0x0A1A121E),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: tok.line),
+                    const SizedBox(height: 11),
+                    Row(
+                      children: [
+                        Expanded(child: _Counts(task)),
+                        const SizedBox(width: 8),
+                        if (pool)
+                          Btn(
+                            label: 'Claim',
+                            icon: 'plus',
+                            small: true,
+                            kind: BtnKind.primary,
+                            onTap: () => state.claimTask(task.id),
+                          )
+                        else
+                          StatusPill(task.status),
+                      ],
                     ),
-                    child: Center(child: MhIcon('file', size: 20, color: tok.muted)),
-                  ),
-                const SizedBox(width: 11),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 4,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          TeamTag(task.team),
-                          if (task.isTree) const TeamTag('', tree: true),
-                          if (late) const OverduePill(),
-                        ],
-                      ),
-                      const SizedBox(height: 7),
-                      Text(task.title, style: sans(16.5, weight: 600, em: -.015, lh: 1.28, color: tok.text)),
-                      const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          if (task.assignee != null) ...[
-                            Av(who, size: 'xs'),
-                            const SizedBox(width: 6),
-                          ],
-                          Text(task.assignee == null ? 'Unowned' : who.firstName, style: sans(11.5, color: tok.dim)),
-                          const SizedBox(width: 6),
-                          Container(width: 2, height: 2, decoration: BoxDecoration(color: tok.dim, shape: BoxShape.circle)),
-                          const SizedBox(width: 6),
-                          Text(task.deadline, style: sans(11.5, color: tok.dim)),
-                        ],
-                      ),
-                    ],
-                  ),
+                  ],
                 ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: progress != null
-                      ? Row(
-                          children: [
-                            Expanded(child: ProgressBar(pct: progress.pct.toDouble())),
-                            const SizedBox(width: 9),
-                            Text('${progress.done}/${progress.total}', style: sans(10.5, color: tok.muted)),
-                          ],
-                        )
-                      : Text(
-                          '${task.attachments.isEmpty ? 'No files' : '${task.attachments.length} ${task.attachments.length == 1 ? 'file' : 'files'}'} · ${task.comments.isEmpty ? 'no comments' : '${task.comments.length} ${task.comments.length == 1 ? 'comment' : 'comments'}'}',
-                          style: sans(10.5, color: tok.dim),
-                        ),
-                ),
-                const SizedBox(width: 10),
-                StatusPill(task.status),
-                const SizedBox(width: 2),
-                MhIcon('chevR', size: 12, color: const Color(0x38FFFFFF)),
-              ],
-            ),
-                ],
               ),
-            ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The four counts the review pipeline runs on. The card keeps these and the
+/// status pill only: no progress bar and no fraction, so the maths is not
+/// repeated three times the way the hunda-12 build does it.
+class _Counts extends StatelessWidget {
+  const _Counts(this.task);
+
+  final Task task;
+
+  @override
+  Widget build(BuildContext context) {
+    final tok = MhTheme.colors(context);
+    final t = task;
+    final int approved = t.subtasks.isEmpty
+        ? (t.status == 'done' ? 1 : 0)
+        : t.subtasks.where((s) => s.status == 'done').length;
+    final int inProgress = t.subtasks.isEmpty
+        ? (t.status == 'progress' ? 1 : 0)
+        : t.subtasks.where((s) => s.status == 'progress').length;
+    final int leaderReview = t.subtasks.isEmpty
+        ? (t.leaderStatus == 'pending' ? 1 : 0)
+        : t.subtasks.where((s) => s.status == 'review').length;
+    final int finalReview = t.finalStatus == 'awaiting' ? 1 : 0;
+    final items = <List<Object>>[
+      ['approved', approved],
+      ['in progress', inProgress],
+      ['leader review', leaderReview],
+      ['final review', finalReview],
+    ];
+    return Wrap(
+      spacing: 9,
+      runSpacing: 3,
+      children: [
+        for (final it in items)
+          Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: '${it[1]} ',
+                  style: sans(11, weight: 700, color: (it[1] as int) == 0 ? tok.dim : tok.text),
+                ),
+                TextSpan(text: it[0] as String, style: sans(10.5, color: tok.dim)),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _TypeChip extends StatelessWidget {
+  const _TypeChip(this.text, this.color);
+
+  final String text;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final tok = MhTheme.colors(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: tok.line),
+      ),
+      child: Text(text.toUpperCase(), style: sans(9, weight: 700, em: .1, color: color)),
+    );
+  }
+}
+
+class _PriChip extends StatelessWidget {
+  const _PriChip(this.priority);
+
+  final String priority;
+
+  @override
+  Widget build(BuildContext context) {
+    final tok = MhTheme.colors(context);
+    late Color color;
+    switch (priority) {
+      case 'high':
+        color = const Color(0xFFE2542F);
+        break;
+      case 'low':
+        color = tok.muted;
+        break;
+      default:
+        color = const Color(0xFFB07D18);
+    }
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: tok.dark ? .14 : .1),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: color.withValues(alpha: .3)),
+      ),
+      child: Text(
+        priority[0].toUpperCase() + priority.substring(1),
+        style: sans(9.5, weight: 600, color: color),
+      ),
+    );
+  }
+}
+
+/// The team leader's own queue: submissions waiting on their review, with the
+/// decision inline so the gate is real and not a screen they have to hunt for.
+class _LeaderStrip extends StatelessWidget {
+  const _LeaderStrip();
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppStateScope.of(context);
+    final tok = MhTheme.colors(context);
+    final queue = state.leaderQueue;
+    if (queue.isEmpty) return const SizedBox.shrink();
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: tok.accent.withValues(alpha: tok.dark ? .1 : .05),
+        borderRadius: BorderRadius.circular(R.card),
+        border: Border.all(color: tok.accent.withValues(alpha: .32)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              MhIcon('check', size: 15, color: tok.accent),
+              const SizedBox(width: 8),
+              Text('AWAITING YOUR REVIEW', style: sans(10.5, weight: 700, em: .1, color: tok.accent)),
+              const Spacer(),
+              Text('${queue.length}', style: sans(11, weight: 700, color: tok.accent)),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Your team submitted this work. Approve it to send it to Miss Maha, or send it back with a note.',
+            style: sans(11.5, lh: 1.5, color: tok.muted),
+          ),
+          const SizedBox(height: 10),
+          for (final t in queue) ...[
+            Row(
+              children: [
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () => state.go('/tasks/${t.id}'),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(t.title, style: sans(12.5, weight: 600, color: tok.text)),
+                        const SizedBox(height: 3),
+                        Text(
+                          '${state.person(t.memberId.isEmpty ? (t.assignee ?? t.leaderId) : t.memberId).firstName} · v${t.versions} · ${t.submitted}',
+                          style: sans(10.5, color: tok.dim),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Btn(
+                  label: 'Approve',
+                  small: true,
+                  kind: BtnKind.primary,
+                  onTap: () => state.leaderDecide(t.id, true),
+                ),
+                const SizedBox(width: 7),
+                Btn(
+                  label: 'Revision',
+                  small: true,
+                  kind: BtnKind.ghost,
+                  onTap: () => state.leaderDecide(t.id, false, note: 'Sent back for another pass.'),
+                ),
+              ],
+            ),
+            if (t != queue.last) const SizedBox(height: 10),
+          ],
+        ],
       ),
     );
   }

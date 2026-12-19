@@ -144,11 +144,21 @@ class Seed {
             Subtask(id: 's4', title: 'Publish gallery to site', assignee: 'nour', status: 'todo'),
           ],
           attachments: const [
-            Attachment(name: 'hoop-sequence.jpg', type: 'img', src: 'assets/img/shoot-basketball.jpg'),
+            Attachment(name: 'hoop-sequence.jpg', type: 'img', src: 'assets/img/shoot-basketball.jpg', size: '6.2 MB'),
+            Attachment(name: 'gallery-captions.docx', type: 'file', size: '48 KB'),
           ],
           comments: const [
             Comment(who: 'mariam', when: '3h ago', text: 'Second half set is in, the dunk frame is at 18:42.'),
           ],
+          teams: const ['photo', 'edit'],
+          leaderId: 'nour',
+          memberId: 'mariam',
+          leaderStatus: 'approved',
+          finalStatus: 'awaiting',
+          versions: 1,
+          submitted: 'Today 14:20',
+          memberNote: '40 selects, captioned and cropped 3:2. The dunk frame is at 18:42, the last slide is the team bench.',
+          leaderNote: 'Frames are clean, captions are consistent, nothing to re-shoot. Ready for Miss Maha.',
         ),
         Task(
           id: 't4',
@@ -164,11 +174,18 @@ class Seed {
           image: 'assets/img/shoot-basketball.jpg',
           subtasks: const [],
           attachments: const [
-            Attachment(name: 'carousel-v2.png', type: 'img', src: 'assets/img/asset-brand.jpg'),
+            Attachment(name: 'carousel-v2.png', type: 'img', src: 'assets/img/asset-brand.jpg', size: '2.4 MB'),
           ],
           comments: const [
             Comment(who: 'omar', when: '40m ago', text: 'Slide 3 headline is too tight, give it 8px more breathing room.'),
           ],
+          teams: const ['design', 'photo'],
+          leaderId: 'omar',
+          memberId: 'salma',
+          leaderStatus: 'pending',
+          versions: 2,
+          submitted: 'Today 11:05',
+          memberNote: 'Slide 3 headline has 8px more room now and the score lockup is rebuilt on the grid.',
         ),
         Task(
           id: 't5',

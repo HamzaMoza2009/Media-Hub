@@ -53,11 +53,17 @@ class Subtask {
 }
 
 class Attachment {
-  const Attachment({required this.name, required this.type, this.src});
+  const Attachment({required this.name, required this.type, this.src, this.size = ''});
 
   final String name;
   final String type; // file | img
   final String? src;
+  final String size;
+
+  String get ext {
+    final dot = name.lastIndexOf('.');
+    return dot == -1 ? type.toUpperCase() : name.substring(dot + 1).toUpperCase();
+  }
 }
 
 class Comment {
@@ -84,6 +90,16 @@ class Task {
     required this.subtasks,
     required this.attachments,
     required this.comments,
+    this.teams = const [],
+    this.leaderId = '',
+    this.memberId = '',
+    this.leaderStatus = 'none',
+    this.finalStatus = 'none',
+    this.versions = 1,
+    this.submitted = '',
+    this.leaderNote = '',
+    this.memberNote = '',
+    this.finalNote = '',
   });
 
   final String id;
@@ -100,6 +116,23 @@ class Task {
   final List<Subtask> subtasks;
   final List<Attachment> attachments;
   final List<Comment> comments;
+
+  /// Departments the task touches. Falls back to the owning team when the
+  /// task has no subtasks in other departments.
+  final List<String> teams;
+
+  // The review pipeline. `leaderStatus` is the team leader gate
+  // (none | pending | approved | revision); `finalStatus` is Miss Maha's
+  // final approval (none | awaiting | approved | revision).
+  final String leaderId;
+  final String memberId;
+  String leaderStatus;
+  String finalStatus;
+  int versions;
+  String submitted;
+  String leaderNote;
+  String memberNote;
+  String finalNote;
 
   bool get isTree => type == 'tree';
   bool get late => deadline.startsWith('Overdue');

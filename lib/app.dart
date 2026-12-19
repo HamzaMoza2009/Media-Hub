@@ -4,6 +4,7 @@ import 'screens/admin.dart';
 import 'screens/apply.dart';
 import 'screens/assistant.dart';
 import 'screens/course.dart';
+import 'screens/create_task.dart';
 import 'screens/home.dart';
 import 'screens/library.dart';
 import 'screens/profile.dart';
@@ -122,6 +123,7 @@ class _Root extends StatelessWidget {
     final path = state.route;
     if (path == '/home') return const HomeScreen();
     if (path == '/tasks') return const TasksScreen();
+    if (path == '/new-task') return const CreateTaskScreen();
     if (path.startsWith('/tasks/')) {
       final id = path.split('/')[2];
       if (isDesktop) return TaskDetailScreen(taskId: id);
