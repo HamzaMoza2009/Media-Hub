@@ -505,6 +505,16 @@ class AppState extends ChangeNotifier {
 
   /// Back returns the task to the member, and the note is required: it opens
   /// the same revision sheet the leader strip uses.
+  /// The member's one move: hand their own finished work to the team leader.
+  /// The button keeps the prototype's label, "Deliver files".
+  void deliverFiles(String id) {
+    final t = task(id);
+    final u = user;
+    if (t == null || u == null) return;
+    if (t.assignee != u.id || t.status == 'review' || t.status == 'done') return;
+    submitForReview(id);
+  }
+
   void moveBack(String id) {
     final t = task(id);
     if (t == null || !isLead) return;
