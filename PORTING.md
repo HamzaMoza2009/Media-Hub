@@ -157,3 +157,9 @@ same positions off the app's screenshots.
   21 against 37.
 - Tasks at phone width: team-filter chips a few px too wide, so "Photography"
   wraps.
+- **Member home hero.** `.ed-hero` in overhaul.css (loaded last) is 360px light
+  and 320px dark on desktop, 260px light and 320px dark on phones, radius 34
+  dark / 28 light at desktop. The app had a flat 440 / 400 with a 34 radius.
+- **Rail card heads** ("Next deadlines", "Crew activity") are `<h4>`, styled
+  `--t-kicker` 9.5px, letter-spacing .14em, uppercase, muted. The app was
+  drawing them at 13px sentence case.

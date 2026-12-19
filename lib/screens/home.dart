@@ -186,6 +186,7 @@ class _Hero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
+    final tok = MhTheme.colors(context);
     final isDesktop = MhTheme.of(context).isDesktop;
     final bits = hero.shortTitle.split(' ');
     final lastWord = bits.length > 1 ? bits.removeLast() : '';
@@ -193,14 +194,17 @@ class _Hero extends StatelessWidget {
     return GestureDetector(
       onTap: () => state.go('/tasks/${hero.id}'),
       child: Container(
-        height: isDesktop ? 440 : 400,
+        // overhaul.css wins over screens.css here: 360 light / 320 dark on
+        // desktop, 260 light / 320 dark on phones, and the radius follows the
+        // same theme split.
+        height: isDesktop ? (tok.dark ? 320 : 360) : (tok.dark ? 320 : 260),
         margin: isDesktop ? const EdgeInsets.only(top: 4) : EdgeInsets.zero,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(isDesktop ? 34 : 30),
+          borderRadius: BorderRadius.circular(isDesktop ? (tok.dark ? 34 : 28) : 30),
           boxShadow: const [BoxShadow(color: Color(0x99000000), blurRadius: 70, offset: Offset(0, 30))],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(isDesktop ? 34 : 30),
+          borderRadius: BorderRadius.circular(isDesktop ? (tok.dark ? 34 : 28) : 30),
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -1026,7 +1030,8 @@ class _RailDeadlines extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Next deadlines', style: sans(13, weight: 600, color: tok.text)),
+          Text('Next deadlines',
+              style: sans(9.5, weight: 700, em: .14, color: tok.muted).copyWith(height: 1.2)),
           const SizedBox(height: 6),
           for (final t in rows)
             GestureDetector(
@@ -1077,7 +1082,8 @@ class _RailActivity extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Crew activity', style: sans(13, weight: 600, color: tok.text)),
+              Text('Crew activity',
+                  style: sans(9.5, weight: 700, em: .14, color: tok.muted).copyWith(height: 1.2)),
               const SizedBox(height: 6),
               for (final item in Seed.activity.take(4))
                 Padding(
