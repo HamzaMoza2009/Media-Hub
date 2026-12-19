@@ -550,6 +550,13 @@ class AppState extends ChangeNotifier {
       toast('${t.shortTitle} is already with Miss Maha');
       return;
     }
+    if (t.isTree) {
+      final kids = subtasksOf(t.id);
+      if (kids.any((k) => k.leaderStatus != 'approved')) {
+        toast('${t.shortTitle} waits for its subtasks to pass their leads');
+        return;
+      }
+    }
     leaderDecide(id, true);
   }
 
@@ -781,12 +788,22 @@ class AppState extends ChangeNotifier {
     if (t == null) return;
     if (approve) {
       t.leaderStatus = 'approved';
-      t.finalStatus = 'awaiting';
-      t.status = 'review';
       t.leaderNote = note.trim().isEmpty
           ? 'Approved by the team leader.'
           : note.trim();
-      toast('Approved — sent to Miss Maha for final approval');
+      if (t.isSubtask) {
+        // A subtask's review stops at its team lead. The tree is what goes on
+        // to Miss Maha, and only once every subtask has been through.
+        t.status = 'done';
+        t.finalStatus = 'none';
+        _syncTree(t);
+        _maybeSendTree(t.parentId);
+        toast('Approved — ${t.shortTitle} is done');
+      } else {
+        t.finalStatus = 'awaiting';
+        t.status = 'review';
+        toast('Approved — sent to Miss Maha for final approval');
+      }
     } else {
       t.leaderStatus = 'revision';
       t.finalStatus = 'none';
@@ -794,9 +811,27 @@ class AppState extends ChangeNotifier {
       t.leaderNote = note.trim().isEmpty
           ? 'Sent back for revision.'
           : note.trim();
+      _syncTree(t);
       toast('Sent back to the member for revision');
     }
     notifyListeners();
+  }
+
+  /// The tree follows its subtasks: once every one of them has passed its
+  /// team lead, the whole tree goes to Miss Maha, exactly once.
+  void _maybeSendTree(String parentId) {
+    final p = task(parentId);
+    if (p == null) return;
+    if (p.finalStatus == 'awaiting' || p.finalStatus == 'approved') return;
+    final kids = subtasksOf(parentId);
+    if (kids.isEmpty) return;
+    if (!kids.every((k) => k.leaderStatus == 'approved')) return;
+    p.leaderStatus = 'approved';
+    p.finalStatus = 'awaiting';
+    p.status = 'review';
+    p.submitted = nowLabel();
+    p.leaderNote = 'Every subtask passed its team lead.';
+    toast('${p.shortTitle} — every subtask is through, sent to Miss Maha');
   }
 
   void finalDecide(String id, bool approve, {String note = ''}) {
