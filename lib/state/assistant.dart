@@ -11,9 +11,10 @@ String aiReply(String q, Person u, AppState s) {
   final scope = s.taskScope();
   final overdue = scope.where((t) => t.deadline.startsWith('Overdue')).toList();
   final mine = scope
-      .where((t) =>
-          t.assignee == u.id ||
-          t.subtasks.any((sub) => sub.assignee == u.id))
+      .where(
+        (t) =>
+            t.assignee == u.id || t.subtasks.any((sub) => sub.assignee == u.id),
+      )
       .toList();
 
   if (u.role == 'guest' &&
@@ -50,8 +51,14 @@ String aiReply(String q, Person u, AppState s) {
     final left = t.subtasks.where((sub) => sub.status != 'done').toList();
     final doneCount = t.subtasks.where((sub) => sub.status == 'done').length;
     final items = left
-        .map((sub) =>
-            '<li><b>${sub.title}</b> — ${s.person(sub.assignee).firstName}, ${sub.status == 'progress' ? 'in progress' : sub.status == 'review' ? 'in review' : 'not started'}</li>')
+        .map(
+          (sub) =>
+              '<li><b>${sub.title}</b> — ${s.person(sub.assignee).firstName}, ${sub.status == 'progress'
+                  ? 'in progress'
+                  : sub.status == 'review'
+                  ? 'in review'
+                  : 'not started'}</li>',
+        )
         .join();
     return "Sports Day is $doneCount of ${t.subtasks.length} done, due Monday. What is left:<ul>$items</ul>"
         "The photo grade is the blocker: the carousel and the reel both need those frames.${srcLine('Sports Day 2026 · updated 12 min ago')}";
@@ -122,35 +129,22 @@ String aiReply(String q, Person u, AppState s) {
 
 List<String> suggestions(Person u) {
   if (u.role == 'guest') {
-    return ['What do I need to apply?', 'What does the design team do?', 'Summarise module 4'];
-  }
-  if (u.role == 'admin') {
-    return ['What is overdue?', 'Draft a note to the leads', 'Who has nothing late?'];
-  }
-  return ['What’s left on Sports Day?', 'Write a caption for the semifinal post', 'Who’s on photo this week?'];
-}
-
-List<ChatMessage> seedChat(Person u, AppState s) {
-  if (u.role == 'guest') {
     return [
-      const ChatMessage(role: 'user', html: 'Summarise the course for me'),
-      ChatMessage(role: 'ai', html: aiReply('summarise the course', u, s)),
-      const ChatMessage(role: 'user', html: 'What do I need to apply?'),
-      ChatMessage(role: 'ai', html: aiReply('what do i need to apply', u, s)),
+      'What do I need to apply?',
+      'What does the design team do?',
+      'Summarise module 4',
     ];
   }
   if (u.role == 'admin') {
     return [
-      const ChatMessage(role: 'user', html: 'Who is behind this week?'),
-      ChatMessage(role: 'ai', html: aiReply('who is behind this week', u, s)),
-      const ChatMessage(role: 'user', html: 'What is overdue?'),
-      ChatMessage(role: 'ai', html: aiReply('what is overdue', u, s)),
+      'What is overdue?',
+      'Draft a note to the leads',
+      'Who has nothing late?',
     ];
   }
   return [
-    const ChatMessage(role: 'user', html: 'What’s overdue for me?'),
-    ChatMessage(role: 'ai', html: aiReply('what is overdue for me', u, s)),
-    const ChatMessage(role: 'user', html: 'What’s left on Sports Day?'),
-    ChatMessage(role: 'ai', html: aiReply('what is left on sports day', u, s)),
+    'What’s left on Sports Day?',
+    'Write a caption for the semifinal post',
+    'Who’s on photo this week?',
   ];
 }

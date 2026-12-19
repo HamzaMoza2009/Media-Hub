@@ -28,10 +28,42 @@ class Caps {
 }
 
 const Map<String, Caps> caps = {
-  'guest': Caps(tasks: false, createTask: false, library: false, manageLibrary: false, teamScope: 'none', admin: false, course: true),
-  'member': Caps(tasks: true, createTask: false, library: true, manageLibrary: false, teamScope: 'own', admin: false, course: false),
-  'lead': Caps(tasks: true, createTask: true, library: true, manageLibrary: false, teamScope: 'own', admin: false, course: false),
-  'admin': Caps(tasks: true, createTask: true, library: true, manageLibrary: true, teamScope: 'all', admin: true, course: false),
+  'guest': Caps(
+    tasks: false,
+    createTask: false,
+    library: false,
+    manageLibrary: false,
+    teamScope: 'none',
+    admin: false,
+    course: true,
+  ),
+  'member': Caps(
+    tasks: true,
+    createTask: false,
+    library: true,
+    manageLibrary: false,
+    teamScope: 'own',
+    admin: false,
+    course: false,
+  ),
+  'lead': Caps(
+    tasks: true,
+    createTask: true,
+    library: true,
+    manageLibrary: false,
+    teamScope: 'own',
+    admin: false,
+    course: false,
+  ),
+  'admin': Caps(
+    tasks: true,
+    createTask: true,
+    library: true,
+    manageLibrary: true,
+    teamScope: 'all',
+    admin: true,
+    course: false,
+  ),
 };
 
 class NavItem {
@@ -76,7 +108,12 @@ class ShareDraft {
 }
 
 class NotificationItem {
-  const NotificationItem({required this.icon, required this.title, required this.meta, required this.unread});
+  const NotificationItem({
+    required this.icon,
+    required this.title,
+    required this.meta,
+    required this.unread,
+  });
 
   final String icon;
   final String title;
@@ -133,7 +170,15 @@ class AppState extends ChangeNotifier {
     for (final p in roster) {
       if (p.id == id) return p;
     }
-    return Person(id: id, name: id, role: '', team: 'design', title: '', color: '#8a8a95', initials: '?');
+    return Person(
+      id: id,
+      name: id,
+      role: '',
+      team: 'design',
+      title: '',
+      color: '#8a8a95',
+      initials: '?',
+    );
   }
 
   Person? get currentUser => user;
@@ -168,7 +213,9 @@ class AppState extends ChangeNotifier {
     final c = capsFor;
     if (!c.tasks) return const [];
     if (u.role == 'admin') {
-      return team == 'all' ? tasks : tasks.where((t) => t.team == team).toList();
+      return team == 'all'
+          ? tasks
+          : tasks.where((t) => t.team == team).toList();
     }
     return tasks.where((t) => t.team == u.team).toList();
   }
@@ -187,9 +234,13 @@ class AppState extends ChangeNotifier {
       const NavItem(path: '/tasks', label: 'Tasks', icon: 'tasks'),
     ];
     if (u.role == 'admin') {
-      base.add(const NavItem(path: '/requests', label: 'Approvals', icon: 'userPlus'));
+      base.add(
+        const NavItem(path: '/requests', label: 'Approvals', icon: 'userPlus'),
+      );
     }
-    base.add(const NavItem(path: '/library', label: 'Library', icon: 'library'));
+    base.add(
+      const NavItem(path: '/library', label: 'Library', icon: 'library'),
+    );
     if (u.role != 'admin') {
       base.add(const NavItem(path: '/team', label: 'Team', icon: 'users'));
     }
@@ -198,10 +249,42 @@ class AppState extends ChangeNotifier {
   }
 
   static const Map<String, List<String>> _routes = {
-    'guest': ['/home', '/course', '/status', '/apply', '/assistant', '/profile'],
-    'member': ['/home', '/tasks', '/library', '/team', '/assistant', '/profile'],
-    'lead': ['/home', '/tasks', '/new-task', '/library', '/team', '/assistant', '/profile'],
-    'admin': ['/home', '/tasks', '/new-task', '/library', '/team', '/assistant', '/admin', '/requests', '/profile'],
+    'guest': [
+      '/home',
+      '/course',
+      '/status',
+      '/apply',
+      '/assistant',
+      '/profile',
+    ],
+    'member': [
+      '/home',
+      '/tasks',
+      '/library',
+      '/team',
+      '/assistant',
+      '/profile',
+    ],
+    'lead': [
+      '/home',
+      '/tasks',
+      '/new-task',
+      '/library',
+      '/team',
+      '/assistant',
+      '/profile',
+    ],
+    'admin': [
+      '/home',
+      '/tasks',
+      '/new-task',
+      '/library',
+      '/team',
+      '/assistant',
+      '/admin',
+      '/requests',
+      '/profile',
+    ],
   };
 
   bool canVisit(String path) {
@@ -257,7 +340,7 @@ class AppState extends ChangeNotifier {
 
   void signIn(String id) {
     user = person(id);
-    chat = seedChat(user!, this);
+    chat = [];
     applied = false;
     course.clear();
     go(user!.role == 'guest' ? '/course' : '/home');
@@ -307,10 +390,30 @@ class AppState extends ChangeNotifier {
   List<NotificationItem> notifications() {
     if (notifRead) return const [];
     return const [
-      NotificationItem(icon: 'tasks', title: 'Omar assigned you “Basketball semifinal gallery”', meta: '12 min ago', unread: true),
-      NotificationItem(icon: 'message', title: 'Salma commented on “Team portrait retouch — batch 2”', meta: '1 hour ago', unread: true),
-      NotificationItem(icon: 'clock', title: '“Instagram carousel — semifinal result” is due today', meta: '3 hours ago', unread: false),
-      NotificationItem(icon: 'userPlus', title: 'Laila Ibrahim applied to join Photography', meta: 'yesterday', unread: false),
+      NotificationItem(
+        icon: 'tasks',
+        title: 'Omar assigned you “Basketball semifinal gallery”',
+        meta: '12 min ago',
+        unread: true,
+      ),
+      NotificationItem(
+        icon: 'message',
+        title: 'Salma commented on “Team portrait retouch — batch 2”',
+        meta: '1 hour ago',
+        unread: true,
+      ),
+      NotificationItem(
+        icon: 'clock',
+        title: '“Instagram carousel — semifinal result” is due today',
+        meta: '3 hours ago',
+        unread: false,
+      ),
+      NotificationItem(
+        icon: 'userPlus',
+        title: 'Laila Ibrahim applied to join Photography',
+        meta: 'yesterday',
+        unread: false,
+      ),
     ];
   }
 
@@ -339,7 +442,9 @@ class AppState extends ChangeNotifier {
     final t = task(id);
     if (t == null) return;
     t.status = t.status == 'done' ? 'progress' : 'done';
-    toast(t.status == 'done' ? 'Task marked done — share it now' : 'Task reopened');
+    toast(
+      t.status == 'done' ? 'Task marked done — share it now' : 'Task reopened',
+    );
     notifyListeners();
   }
 
@@ -352,13 +457,17 @@ class AppState extends ChangeNotifier {
       final pr = progressOf(t)!;
       if (pr.done == pr.total && t.status != 'review' && t.status != 'done') {
         // A tree task whose last subtask lands still has to pass the leader gate.
-        if (t.leaderStatus == 'revision' || t.finalStatus == 'revision') t.versions++;
+        if (t.leaderStatus == 'revision' || t.finalStatus == 'revision') {
+          t.versions++;
+        }
         t.status = 'review';
         t.leaderStatus = 'pending';
         t.finalStatus = 'none';
         t.submitted = nowLabel();
       }
-      toast('Subtask ${s.status == 'done' ? 'done' : 'reopened'} · parent ${pr.done}/${pr.total}');
+      toast(
+        'Subtask ${s.status == 'done' ? 'done' : 'reopened'} · parent ${pr.done}/${pr.total}',
+      );
       break;
     }
     notifyListeners();
@@ -375,8 +484,15 @@ class AppState extends ChangeNotifier {
       t.leaderStatus = 'pending';
       t.submitted = nowLabel();
     }
-    const label = {'todo': 'To do', 'progress': 'In progress', 'review': 'In review', 'done': 'Done'};
-    final title = t.title.length > 24 ? '${t.title.substring(0, 24)}…' : t.title;
+    const label = {
+      'todo': 'To do',
+      'progress': 'In progress',
+      'review': 'In review',
+      'done': 'Done',
+    };
+    final title = t.title.length > 24
+        ? '${t.title.substring(0, 24)}…'
+        : t.title;
     toast('$title → ${label[t.status]}');
     notifyListeners();
   }
@@ -410,7 +526,9 @@ class AppState extends ChangeNotifier {
   void openCompose() {
     final u = user;
     final draft = ComposeDraft();
-    draft.team = (u != null && Seed.teams.containsKey(u.team)) ? u.team : 'design';
+    draft.team = (u != null && Seed.teams.containsKey(u.team))
+        ? u.team
+        : 'design';
     compose = draft;
     notifyListeners();
     go('/new-task');
@@ -426,7 +544,20 @@ class AppState extends ChangeNotifier {
     final d = DateTime.tryParse('${iso}T12:00:00');
     if (d == null) return 'No deadline';
     const wd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-    const mo = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const mo = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
     return '${wd[d.weekday % 7]} ${d.day} ${mo[d.month - 1]}';
   }
 
@@ -457,7 +588,11 @@ class AppState extends ChangeNotifier {
     compose = null;
     taskSheet = null;
     filter = 'all';
-    toast(wasTree ? 'Tree task created — it is in the open pool' : 'Task created — it is in the open pool');
+    toast(
+      wasTree
+          ? 'Tree task created — it is in the open pool'
+          : 'Task created — it is in the open pool',
+    );
     go('/tasks');
   }
 
@@ -479,14 +614,23 @@ class AppState extends ChangeNotifier {
   List<Task> get leaderQueue {
     final u = user;
     if (u == null) return const [];
-    return tasks.where((t) => t.leaderStatus == 'pending' && (u.role == 'admin' || t.team == u.team)).toList();
+    return tasks
+        .where(
+          (t) =>
+              t.leaderStatus == 'pending' &&
+              (u.role == 'admin' || t.team == u.team),
+        )
+        .toList();
   }
 
-  List<Task> get finalQueue => tasks.where((t) => t.finalStatus == 'awaiting').toList();
+  List<Task> get finalQueue =>
+      tasks.where((t) => t.finalStatus == 'awaiting').toList();
 
-  List<Task> get revisionQueue => tasks.where((t) => t.finalStatus == 'revision').toList();
+  List<Task> get revisionQueue =>
+      tasks.where((t) => t.finalStatus == 'revision').toList();
 
-  List<Task> get approvedQueue => tasks.where((t) => t.finalStatus == 'approved').toList();
+  List<Task> get approvedQueue =>
+      tasks.where((t) => t.finalStatus == 'approved').toList();
 
   static String nowLabel() {
     final d = DateTime.now();
@@ -498,11 +642,15 @@ class AppState extends ChangeNotifier {
   void submitForReview(String id) {
     final t = task(id);
     if (t == null) return;
-    if (t.leaderStatus == 'revision' || t.finalStatus == 'revision') t.versions++;
+    if (t.leaderStatus == 'revision' || t.finalStatus == 'revision') {
+      t.versions++;
+    }
     t.status = 'review';
     t.leaderStatus = 'pending';
     t.submitted = nowLabel();
-    toast('Sent to ${person(t.leaderId).firstName == 'Unassigned' ? 'the team leader' : person(t.leaderId).firstName} for review');
+    toast(
+      'Sent to ${person(t.leaderId).firstName == 'Unassigned' ? 'the team leader' : person(t.leaderId).firstName} for review',
+    );
     notifyListeners();
   }
 
@@ -513,13 +661,17 @@ class AppState extends ChangeNotifier {
       t.leaderStatus = 'approved';
       t.finalStatus = 'awaiting';
       t.status = 'review';
-      t.leaderNote = note.trim().isEmpty ? 'Approved by the team leader.' : note.trim();
+      t.leaderNote = note.trim().isEmpty
+          ? 'Approved by the team leader.'
+          : note.trim();
       toast('Approved — sent to Miss Maha for final approval');
     } else {
       t.leaderStatus = 'revision';
       t.finalStatus = 'none';
       t.status = 'progress';
-      t.leaderNote = note.trim().isEmpty ? 'Sent back for revision.' : note.trim();
+      t.leaderNote = note.trim().isEmpty
+          ? 'Sent back for revision.'
+          : note.trim();
       toast('Sent back to the member for revision');
     }
     notifyListeners();
@@ -647,13 +799,16 @@ class AppState extends ChangeNotifier {
         name: old.name,
         role: newRole,
         team: t,
-        title: '${Seed.teams[t]!.name} · ${newRole == 'lead' ? 'Team Leader' : 'Member'}',
+        title:
+            '${Seed.teams[t]!.name} · ${newRole == 'lead' ? 'Team Leader' : 'Member'}',
         color: old.color,
         initials: old.initials,
       );
       break;
     }
-    toast('${person(r.person).firstName} added to ${Seed.teams[t]!.name}${newRole == 'lead' ? ' as Team Leader' : ''}');
+    toast(
+      '${person(r.person).firstName} added to ${Seed.teams[t]!.name}${newRole == 'lead' ? ' as Team Leader' : ''}',
+    );
   }
 
   // ---------------- assistant ----------------
