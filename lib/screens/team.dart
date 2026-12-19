@@ -5,7 +5,6 @@ import '../data/seed.dart';
 import '../shell/shell.dart';
 import '../theme/tokens.dart';
 import '../widgets/common.dart';
-import '../widgets/icons.dart';
 
 class TeamScreen extends StatelessWidget {
   const TeamScreen({super.key});
