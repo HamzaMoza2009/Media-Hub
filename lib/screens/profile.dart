@@ -133,7 +133,7 @@ class ProfileScreen extends StatelessWidget {
                     const SizedBox(width: 9),
                     Expanded(
                       child: _PStat(
-                        value: guest ? 'Design' : '${Seed.people.where((x) => x.team == user.team).length}',
+                        value: guest ? 'Design' : '${state.roster.where((x) => x.team == user.team).length}',
                         label: guest ? 'Applied to' : 'Team',
                       ),
                     ),

@@ -109,6 +109,10 @@ class AppState extends ChangeNotifier {
 
   final List<Task> tasks = Seed.tasks();
 
+  /// The live roster. Starts from the seed and changes when a join request is
+  /// approved with a department and a role.
+  final List<Person> roster = List<Person>.of(Seed.people);
+
   Timer? _loadTimer;
   Timer? _toastTimer;
 
@@ -126,7 +130,7 @@ class AppState extends ChangeNotifier {
         initials: '—',
       );
     }
-    for (final p in Seed.people) {
+    for (final p in roster) {
       if (p.id == id) return p;
     }
     return Person(id: id, name: id, role: '', team: 'design', title: '', color: '#8a8a95', initials: '?');
@@ -346,7 +350,14 @@ class AppState extends ChangeNotifier {
       if (s.id != subtaskId) continue;
       s.status = s.status == 'done' ? 'todo' : 'done';
       final pr = progressOf(t)!;
-      if (pr.done == pr.total) t.status = 'review';
+      if (pr.done == pr.total && t.status != 'review' && t.status != 'done') {
+        // A tree task whose last subtask lands still has to pass the leader gate.
+        if (t.leaderStatus == 'revision' || t.finalStatus == 'revision') t.versions++;
+        t.status = 'review';
+        t.leaderStatus = 'pending';
+        t.finalStatus = 'none';
+        t.submitted = nowLabel();
+      }
       toast('Subtask ${s.status == 'done' ? 'done' : 'reopened'} · parent ${pr.done}/${pr.total}');
       break;
     }
@@ -449,8 +460,7 @@ class AppState extends ChangeNotifier {
 
   List<Task> get revisionQueue => tasks.where((t) => t.finalStatus == 'revision').toList();
 
-  List<Task> get approvedQueue =>
-      tasks.where((t) => t.finalStatus == 'approved' || (t.status == 'done' && t.finalStatus != 'revision')).toList();
+  List<Task> get approvedQueue => tasks.where((t) => t.finalStatus == 'approved').toList();
 
   static String nowLabel() {
     final d = DateTime.now();
@@ -602,7 +612,22 @@ class AppState extends ChangeNotifier {
       return;
     }
     final t = team ?? r.team;
-    toast('${person(r.person).firstName} added to ${Seed.teams[t]!.name}${role == 'lead' ? ' as Team Leader' : ''}');
+    final newRole = role == 'lead' ? 'lead' : 'member';
+    for (var i = 0; i < roster.length; i++) {
+      if (roster[i].id != r.person) continue;
+      final old = roster[i];
+      roster[i] = Person(
+        id: old.id,
+        name: old.name,
+        role: newRole,
+        team: t,
+        title: '${Seed.teams[t]!.name} · ${newRole == 'lead' ? 'Team Leader' : 'Member'}',
+        color: old.color,
+        initials: old.initials,
+      );
+      break;
+    }
+    toast('${person(r.person).firstName} added to ${Seed.teams[t]!.name}${newRole == 'lead' ? ' as Team Leader' : ''}');
   }
 
   // ---------------- assistant ----------------

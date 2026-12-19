@@ -16,7 +16,7 @@ class TeamScreen extends StatelessWidget {
     final user = state.user!;
     final caps = state.capsFor;
     final order = caps.teamScope == 'all' ? ['design', 'photo', 'edit'] : [user.team];
-    final total = Seed.people.where((p) => p.role != 'guest').length;
+    final total = state.roster.where((p) => p.role != 'guest').length;
     final pool = state.tasks.where((t) => t.assignee == null && t.status != 'done' && (caps.teamScope == 'all' || t.team == user.team)).toList();
 
     return ScreenFrame(
@@ -36,7 +36,7 @@ class TeamScreen extends StatelessWidget {
                   Text(
                     caps.teamScope == 'all'
                         ? '$total people · 3 teams · one crew'
-                        : 'Your team · ${Seed.people.where((p) => p.team == user.team).length} people',
+                        : 'Your team · ${state.roster.where((p) => p.team == user.team).length} people',
                     style: sans(13, lh: 1.5, color: tok.muted),
                   ),
                 ],
@@ -128,7 +128,7 @@ class _TeamBlock extends StatelessWidget {
     final tok = MhTheme.colors(context);
     final team = Seed.teams[teamKey]!;
     final lead = state.person(team.lead);
-    final members = Seed.people.where((p) => p.team == teamKey && p.id != lead.id).toList();
+    final members = state.roster.where((p) => p.team == teamKey && p.id != lead.id).toList();
     return Container(
       margin: const EdgeInsets.only(top: 14),
       decoration: BoxDecoration(
