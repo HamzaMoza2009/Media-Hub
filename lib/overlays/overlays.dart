@@ -508,7 +508,6 @@ class _RevisionSheetState extends State<_RevisionSheet> {
                 Expanded(
                   child: Btn(
                     label: 'Send revision',
-                    icon: 'undo',
                     kind: BtnKind.primary,
                     block: true,
                     onTap: () {

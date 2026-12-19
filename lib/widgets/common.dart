@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import '../data/models.dart';
 import '../data/seed.dart';
@@ -840,5 +841,54 @@ class HtmlBubble extends StatelessWidget {
       }
     }
     return spans;
+  }
+}
+
+/// Pulls its child up by [dy] pixels while reporting a height reduced by the
+/// same amount, the way a negative CSS margin does. Flutter's Container rejects
+/// negative margins, so the overlap the prototype draws on the task cover needs
+/// this instead.
+class OverlapUp extends SingleChildRenderObjectWidget {
+  const OverlapUp({super.key, required this.dy, required Widget super.child});
+
+  final double dy;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => RenderOverlapUp(dy);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderOverlapUp renderObject) {
+    renderObject.dy = dy;
+  }
+}
+
+class RenderOverlapUp extends RenderShiftedBox {
+  RenderOverlapUp(this._dy) : super(null);
+
+  double _dy;
+
+  set dy(double value) {
+    if (value == _dy) return;
+    _dy = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void performLayout() {
+    final child = this.child;
+    if (child == null) {
+      size = constraints.smallest;
+      return;
+    }
+    child.layout(constraints.loosen(), parentUsesSize: true);
+    final h = child.size.height - _dy;
+    size = constraints.constrain(Size(child.size.width, h < 0 ? 0 : h));
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final child = this.child;
+    if (child == null) return;
+    context.paintChild(child, offset.translate(0, -_dy));
   }
 }

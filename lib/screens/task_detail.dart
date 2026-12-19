@@ -171,7 +171,6 @@ class _TaskDetailBody extends StatelessWidget {
     );
 
     final titleCard = Container(
-      margin: EdgeInsets.only(top: inSheet ? -24 : -30, left: inSheet ? 4 : 12, right: inSheet ? 4 : 12),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
       decoration: BoxDecoration(
         color: tok.glassTitleCard,
@@ -483,7 +482,10 @@ class _TaskDetailBody extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         hero,
-        titleCard,
+        Padding(
+          padding: EdgeInsets.only(left: inSheet ? 4 : 12, right: inSheet ? 4 : 12),
+          child: OverlapUp(dy: inSheet ? 24 : 30, child: titleCard),
+        ),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: isDesktop && !inSheet ? 0 : 18),
           child: Column(
