@@ -15,7 +15,11 @@ class TaskDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDesktop = MhTheme.of(context).isDesktop;
-    return _TaskDetailBody(taskId: taskId, inSheet: false, isDesktop: isDesktop);
+    return _TaskDetailBody(
+      taskId: taskId,
+      inSheet: false,
+      isDesktop: isDesktop,
+    );
   }
 }
 
@@ -36,7 +40,11 @@ class TaskDetailSheet extends StatelessWidget {
         Positioned.fill(
           child: GestureDetector(
             onTap: state.closeTaskSheet,
-            child: Container(color: tok.dark ? const Color(0x9E040406) : const Color(0x4D30222C)),
+            child: Container(
+              color: tok.dark
+                  ? const Color(0x9E040406)
+                  : const Color(0x4D30222C),
+            ),
           ),
         ),
         Positioned(
@@ -71,7 +79,8 @@ class TaskDetailSheet extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          '${Seed.teams[task.team]!.name} · ${task.isTree ? 'Tree task' : 'Normal task'}'.toUpperCase(),
+                          '${Seed.teams[task.team]!.name} · ${task.isTree ? 'Tree task' : 'Normal task'}'
+                              .toUpperCase(),
                           style: sans(12, weight: 600, em: .1, color: tok.dim),
                         ),
                       ),
@@ -82,7 +91,11 @@ class TaskDetailSheet extends StatelessWidget {
                 Expanded(
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.only(bottom: 24),
-                    child: _TaskDetailBody(taskId: taskId, inSheet: true, isDesktop: false),
+                    child: _TaskDetailBody(
+                      taskId: taskId,
+                      inSheet: true,
+                      isDesktop: false,
+                    ),
                   ),
                 ),
               ],
@@ -95,7 +108,11 @@ class TaskDetailSheet extends StatelessWidget {
 }
 
 class _TaskDetailBody extends StatelessWidget {
-  const _TaskDetailBody({required this.taskId, required this.inSheet, required this.isDesktop});
+  const _TaskDetailBody({
+    required this.taskId,
+    required this.inSheet,
+    required this.isDesktop,
+  });
 
   final String taskId;
   final bool inSheet;
@@ -109,7 +126,10 @@ class _TaskDetailBody extends StatelessWidget {
     if (task == null || !state.taskScope().any((t) => t.id == taskId)) {
       return Padding(
         padding: const EdgeInsets.all(18),
-        child: Text('This task is not in your workspace.', style: sans(13.5, color: tok.muted)),
+        child: Text(
+          'This task is not in your workspace.',
+          style: sans(13.5, color: tok.muted),
+        ),
       );
     }
     final user = state.user!;
@@ -132,14 +152,19 @@ class _TaskDetailBody extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                if (task.image != null) Image.asset(task.image!, fit: BoxFit.cover),
+                if (task.image != null)
+                  Image.asset(task.image!, fit: BoxFit.cover),
                 Container(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       stops: const [0, .35, 1],
-                      colors: const [Color(0x5908080B), Color(0x1A08080B), Color(0xFA08080B)],
+                      colors: const [
+                        Color(0x5908080B),
+                        Color(0x1A08080B),
+                        Color(0xFA08080B),
+                      ],
                     ),
                   ),
                 ),
@@ -162,7 +187,9 @@ class _TaskDetailBody extends StatelessWidget {
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: const Color(0x29FFFFFF)),
                   ),
-                  child: const Center(child: MhIcon('arrowLeft', size: 16, color: Colors.white)),
+                  child: const Center(
+                    child: MhIcon('arrowLeft', size: 16, color: Colors.white),
+                  ),
                 ),
               ),
             ),
@@ -175,8 +202,16 @@ class _TaskDetailBody extends StatelessWidget {
       decoration: BoxDecoration(
         color: tok.glassTitleCard,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: tok.dark ? const Color(0x17FFFFFF) : const Color(0xE6FFFFFF)),
-        boxShadow: const [BoxShadow(color: Color(0x80000000), blurRadius: 40, offset: Offset(0, 18))],
+        border: Border.all(
+          color: tok.dark ? const Color(0x17FFFFFF) : const Color(0xE6FFFFFF),
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x80000000),
+            blurRadius: 40,
+            offset: Offset(0, 18),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -192,7 +227,16 @@ class _TaskDetailBody extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 9),
-          Text(task.title, style: display(24, weight: 700, em: -.035, lh: 1.06, color: tok.text)),
+          Text(
+            task.title,
+            style: display(
+              24,
+              weight: 700,
+              em: -.035,
+              lh: 1.06,
+              color: tok.text,
+            ),
+          ),
           const SizedBox(height: 10),
           Wrap(
             spacing: 8,
@@ -210,7 +254,11 @@ class _TaskDetailBody extends StatelessWidget {
               ),
               Text(
                 task.priority == 'high' ? 'High priority' : 'Normal',
-                style: sans(11, weight: 600, color: task.priority == 'high' ? tok.accent : tok.muted),
+                style: sans(
+                  11,
+                  weight: 600,
+                  color: task.priority == 'high' ? tok.accent : tok.muted,
+                ),
               ),
             ],
           ),
@@ -221,14 +269,28 @@ class _TaskDetailBody extends StatelessWidget {
     final actions = Row(
       children: [
         if (task.status == 'done')
-          Btn(label: 'Share', icon: 'share', kind: BtnKind.primary, onTap: () => state.openShare('task', task.id))
+          Btn(
+            label: 'Share',
+            icon: 'share',
+            kind: BtnKind.primary,
+            onTap: () => state.openShare('task', task.id),
+          )
         else
           Btn(label: 'Deliver files', icon: 'upload', onTap: () {}),
         const SizedBox(width: 8),
         if (task.assignee == null)
-          Btn(label: 'Claim this task', icon: 'plus', kind: BtnKind.primary, onTap: () => state.claimTask(task.id))
+          Btn(
+            label: 'Claim this task',
+            icon: 'plus',
+            kind: BtnKind.primary,
+            onTap: () => state.claimTask(task.id),
+          )
         else if (task.assignee == user.id || user.role == 'admin')
-          Btn(label: 'Release to pool', icon: 'arrowLeft', onTap: () => state.releaseTask(task.id)),
+          Btn(
+            label: 'Release to pool',
+            icon: 'arrowLeft',
+            onTap: () => state.releaseTask(task.id),
+          ),
       ],
     );
 
@@ -236,22 +298,52 @@ class _TaskDetailBody extends StatelessWidget {
       builder: (context, constraints) {
         final columns = isDesktop ? 4 : 2;
         final cells = [
-          _KvCell(label: 'Owner', child: task.assignee == null
-              ? Text('Unowned', style: sans(12.5, weight: 600, color: tok.muted))
-              : Row(mainAxisSize: MainAxisSize.min, children: [
-                  Av(who, size: 'sm'),
-                  const SizedBox(width: 7),
-                  Text(who.firstName, style: sans(12.5, weight: 600, color: tok.text)),
-                ])),
-          _KvCell(label: 'Team', child: Text(team.name, style: sans(12.5, weight: 600, color: tok.text))),
+          _KvCell(
+            label: 'Owner',
+            child: task.assignee == null
+                ? Text(
+                    'Unowned',
+                    style: sans(12.5, weight: 600, color: tok.muted),
+                  )
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Av(who, size: 'sm'),
+                      const SizedBox(width: 7),
+                      Text(
+                        who.firstName,
+                        style: sans(12.5, weight: 600, color: tok.text),
+                      ),
+                    ],
+                  ),
+          ),
+          _KvCell(
+            label: 'Team',
+            child: Text(
+              team.name,
+              style: sans(12.5, weight: 600, color: tok.text),
+            ),
+          ),
           _KvCell(
             label: 'Priority',
             child: Text(
               task.priority == 'high' ? 'High' : 'Normal',
-              style: sans(12.5, weight: 600, color: task.priority == 'high' ? const Color(0xFFFF8A63) : tok.text),
+              style: sans(
+                12.5,
+                weight: 600,
+                color: task.priority == 'high'
+                    ? const Color(0xFFFF8A63)
+                    : tok.text,
+              ),
             ),
           ),
-          _KvCell(label: 'Due', child: Text(task.deadline, style: sans(12.5, weight: 600, color: tok.text))),
+          _KvCell(
+            label: 'Due',
+            child: Text(
+              task.deadline,
+              style: sans(12.5, weight: 600, color: tok.text),
+            ),
+          ),
         ];
         return Column(
           children: [
@@ -262,7 +354,11 @@ class _TaskDetailBody extends StatelessWidget {
                   children: [
                     for (var c = 0; c < columns; c++) ...[
                       if (c > 0) const SizedBox(width: 9),
-                      Expanded(child: i + c < cells.length ? cells[i + c] : const SizedBox.shrink()),
+                      Expanded(
+                        child: i + c < cells.length
+                            ? cells[i + c]
+                            : const SizedBox.shrink(),
+                      ),
                     ],
                   ],
                 ),
@@ -278,7 +374,10 @@ class _TaskDetailBody extends StatelessWidget {
             children: [
               SectionHead(
                 label: 'Subtasks',
-                trailing: Text('${progress.done} of ${progress.total} done', style: sans(12.5, color: tok.muted)),
+                trailing: Text(
+                  '${progress.done} of ${progress.total} done',
+                  style: sans(12.5, color: tok.muted),
+                ),
               ),
               _Timeline(task: task),
               const SizedBox(height: 12),
@@ -319,8 +418,18 @@ class _TaskDetailBody extends StatelessWidget {
                   borderRadius: BorderRadius.circular(16),
                   child: Column(
                     children: [
-                      _ChecklistRow(title: 'Export final files', who: who.firstName, done: true, last: false),
-                      _ChecklistRow(title: 'Post to the school account', who: who.firstName, done: false, last: true),
+                      _ChecklistRow(
+                        title: 'Export final files',
+                        who: who.firstName,
+                        done: true,
+                        last: false,
+                      ),
+                      _ChecklistRow(
+                        title: 'Post to the school account',
+                        who: who.firstName,
+                        done: false,
+                        last: true,
+                      ),
                     ],
                   ),
                 ),
@@ -333,7 +442,10 @@ class _TaskDetailBody extends StatelessWidget {
       children: [
         SectionHead(
           label: 'Attachments',
-          trailing: Text('${task.attachments.length} files', style: sans(12.5, color: tok.muted)),
+          trailing: Text(
+            '${task.attachments.length} files',
+            style: sans(12.5, color: tok.muted),
+          ),
         ),
         SizedBox(
           height: 100,
@@ -357,10 +469,21 @@ class _TaskDetailBody extends StatelessWidget {
                         ? Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              SizedBox(height: 72, child: Image.asset(a.src!, fit: BoxFit.cover)),
+                              SizedBox(
+                                height: 72,
+                                child: Image.asset(a.src!, fit: BoxFit.cover),
+                              ),
                               Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
-                                child: Text(a.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: sans(10, color: tok.muted)),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 7,
+                                ),
+                                child: Text(
+                                  a.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: sans(10, color: tok.muted),
+                                ),
                               ),
                             ],
                           )
@@ -370,8 +493,14 @@ class _TaskDetailBody extends StatelessWidget {
                               MhIcon('file', size: 20, color: tok.dim),
                               const SizedBox(height: 6),
                               Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 8),
-                                child: Text(a.name, textAlign: TextAlign.center, style: sans(9.5, lh: 1.25, color: tok.muted)),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                ),
+                                child: Text(
+                                  a.name,
+                                  textAlign: TextAlign.center,
+                                  style: sans(9.5, lh: 1.25, color: tok.muted),
+                                ),
                               ),
                             ],
                           ),
@@ -389,14 +518,19 @@ class _TaskDetailBody extends StatelessWidget {
       children: [
         SectionHead(
           label: 'Comments',
-          trailing: Text('${task.comments.length}', style: sans(12.5, color: tok.muted)),
+          trailing: Text(
+            '${task.comments.length}',
+            style: sans(12.5, color: tok.muted),
+          ),
         ),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
           decoration: BoxDecoration(
             color: tok.dark ? const Color(0x0AFFFFFF) : Colors.white,
             borderRadius: BorderRadius.circular(R.card),
-            border: Border.all(color: tok.dark ? const Color(0x13FFFFFF) : tok.line),
+            border: Border.all(
+              color: tok.dark ? const Color(0x13FFFFFF) : tok.line,
+            ),
             boxShadow: tok.dark ? null : tok.shadow1,
           ),
           child: Column(
@@ -404,7 +538,10 @@ class _TaskDetailBody extends StatelessWidget {
               if (task.comments.isEmpty)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 11),
-                  child: Text('No comments yet.', style: sans(12.5, color: tok.dim)),
+                  child: Text(
+                    'No comments yet.',
+                    style: sans(12.5, color: tok.dim),
+                  ),
                 )
               else
                 for (var i = 0; i < task.comments.length; i++)
@@ -426,13 +563,34 @@ class _TaskDetailBody extends StatelessWidget {
                             children: [
                               Row(
                                 children: [
-                                  Text(state.person(task.comments[i].who).firstName, style: sans(12, weight: 600, color: tok.text)),
+                                  Text(
+                                    state
+                                        .person(task.comments[i].who)
+                                        .firstName,
+                                    style: sans(
+                                      12,
+                                      weight: 600,
+                                      color: tok.text,
+                                    ),
+                                  ),
                                   const SizedBox(width: 6),
-                                  Text(task.comments[i].when, style: sans(10.5, color: tok.dim)),
+                                  Text(
+                                    task.comments[i].when,
+                                    style: sans(10.5, color: tok.dim),
+                                  ),
                                 ],
                               ),
                               const SizedBox(height: 4),
-                              Text(task.comments[i].text, style: sans(12.5, lh: 1.45, color: tok.dark ? const Color(0xFFC9C9D3) : tok.muted)),
+                              Text(
+                                task.comments[i].text,
+                                style: sans(
+                                  12.5,
+                                  lh: 1.45,
+                                  color: tok.dark
+                                      ? const Color(0xFFC9C9D3)
+                                      : tok.muted,
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -468,8 +626,13 @@ class _TaskDetailBody extends StatelessWidget {
                 child: Container(
                   width: 30,
                   height: 30,
-                  decoration: BoxDecoration(color: tok.accent, borderRadius: BorderRadius.circular(9)),
-                  child: const Center(child: MhIcon('send', size: 14, color: Colors.white)),
+                  decoration: BoxDecoration(
+                    color: tok.accent,
+                    borderRadius: BorderRadius.circular(9),
+                  ),
+                  child: const Center(
+                    child: MhIcon('send', size: 14, color: Colors.white),
+                  ),
                 ),
               ),
             ],
@@ -483,11 +646,19 @@ class _TaskDetailBody extends StatelessWidget {
       children: [
         hero,
         Padding(
-          padding: EdgeInsets.only(left: inSheet ? 4 : 12, right: inSheet ? 4 : 12),
-          child: OverlapUp(dy: inSheet ? 24 : 30, child: titleCard),
+          padding: EdgeInsets.only(
+            left: inSheet ? 4 : (isDesktop ? 24 : 12),
+            right: inSheet ? 4 : (isDesktop ? 24 : 12),
+          ),
+          child: OverlapUp(
+            dy: inSheet ? 24 : (isDesktop ? 40 : 30),
+            child: titleCard,
+          ),
         ),
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: isDesktop && !inSheet ? 0 : 18),
+          padding: EdgeInsets.symmetric(
+            horizontal: isDesktop && !inSheet ? 0 : 18,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -540,7 +711,10 @@ class _KvCell extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label.toUpperCase(), style: sans(9.5, weight: 600, em: .12, color: tok.dim)),
+          Text(
+            label.toUpperCase(),
+            style: sans(9.5, weight: 600, em: .12, color: tok.dim),
+          ),
           const SizedBox(height: 5),
           child,
         ],
@@ -550,7 +724,11 @@ class _KvCell extends StatelessWidget {
 }
 
 class _SubtaskRow extends StatelessWidget {
-  const _SubtaskRow({required this.task, required this.subtask, required this.last});
+  const _SubtaskRow({
+    required this.task,
+    required this.subtask,
+    required this.last,
+  });
 
   final Task task;
   final Subtask subtask;
@@ -564,10 +742,10 @@ class _SubtaskRow extends StatelessWidget {
     final label = done
         ? 'done'
         : subtask.status == 'progress'
-            ? 'in progress'
-            : subtask.status == 'review'
-                ? 'in review'
-                : 'to do';
+        ? 'in progress'
+        : subtask.status == 'review'
+        ? 'in review'
+        : 'to do';
     return GestureDetector(
       onTap: () => state.toggleSubtask(task.id, subtask.id),
       child: Container(
@@ -584,9 +762,20 @@ class _SubtaskRow extends StatelessWidget {
               decoration: BoxDecoration(
                 color: done ? tok.ok : Colors.transparent,
                 borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: done ? tok.ok : const Color(0x33FFFFFF), width: 1.5),
+                border: Border.all(
+                  color: done ? tok.ok : const Color(0x33FFFFFF),
+                  width: 1.5,
+                ),
               ),
-              child: done ? const Center(child: MhIcon('check', size: 11, color: Color(0xFF08130C))) : null,
+              child: done
+                  ? const Center(
+                      child: MhIcon(
+                        'check',
+                        size: 11,
+                        color: Color(0xFF08130C),
+                      ),
+                    )
+                  : null,
             ),
             const SizedBox(width: 11),
             Expanded(
@@ -595,10 +784,20 @@ class _SubtaskRow extends StatelessWidget {
                 children: [
                   Text(
                     subtask.title,
-                    style: sans(13, weight: 500, lh: 1.3, color: done ? tok.muted : tok.text, decoration: done ? TextDecoration.lineThrough : null, decorationColor: const Color(0x40FFFFFF)),
+                    style: sans(
+                      13,
+                      weight: 500,
+                      lh: 1.3,
+                      color: done ? tok.muted : tok.text,
+                      decoration: done ? TextDecoration.lineThrough : null,
+                      decorationColor: const Color(0x40FFFFFF),
+                    ),
                   ),
                   const SizedBox(height: 3),
-                  Text('${state.person(subtask.assignee).firstName} · $label', style: sans(10.5, color: tok.dim)),
+                  Text(
+                    '${state.person(subtask.assignee).firstName} · $label',
+                    style: sans(10.5, color: tok.dim),
+                  ),
                 ],
               ),
             ),
@@ -612,7 +811,12 @@ class _SubtaskRow extends StatelessWidget {
 }
 
 class _ChecklistRow extends StatelessWidget {
-  const _ChecklistRow({required this.title, required this.who, required this.done, required this.last});
+  const _ChecklistRow({
+    required this.title,
+    required this.who,
+    required this.done,
+    required this.last,
+  });
 
   final String title;
   final String who;
@@ -636,18 +840,35 @@ class _ChecklistRow extends StatelessWidget {
             decoration: BoxDecoration(
               color: done ? tok.ok : Colors.transparent,
               borderRadius: BorderRadius.circular(6),
-              border: Border.all(color: done ? tok.ok : const Color(0x33FFFFFF), width: 1.5),
+              border: Border.all(
+                color: done ? tok.ok : const Color(0x33FFFFFF),
+                width: 1.5,
+              ),
             ),
-            child: done ? const Center(child: MhIcon('check', size: 11, color: Color(0xFF08130C))) : null,
+            child: done
+                ? const Center(
+                    child: MhIcon('check', size: 11, color: Color(0xFF08130C)),
+                  )
+                : null,
           ),
           const SizedBox(width: 11),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: sans(13, weight: 500, color: done ? tok.muted : tok.text)),
+                Text(
+                  title,
+                  style: sans(
+                    13,
+                    weight: 500,
+                    color: done ? tok.muted : tok.text,
+                  ),
+                ),
                 const SizedBox(height: 3),
-                Text('$who · ${done ? 'done' : 'to do'}', style: sans(10.5, color: tok.dim)),
+                Text(
+                  '$who · ${done ? 'done' : 'to do'}',
+                  style: sans(10.5, color: tok.dim),
+                ),
               ],
             ),
           ),
@@ -693,7 +914,11 @@ class _Timeline extends StatelessWidget {
           children: [
             _Legend(color: const Color(0xFFFF5A3D), label: 'Done'),
             const SizedBox(width: 12),
-            _Legend(hatched: true, color: const Color(0xFFFF5A3D), label: 'In progress'),
+            _Legend(
+              hatched: true,
+              color: const Color(0xFFFF5A3D),
+              label: 'In progress',
+            ),
             const SizedBox(width: 12),
             _Legend(color: const Color(0x80FFB020), label: 'In review'),
             const SizedBox(width: 12),
@@ -742,7 +967,9 @@ class _Segment extends StatelessWidget {
     }
     return Container(
       decoration: BoxDecoration(
-        gradient: status == 'done' ? mhGradient(180, const [Color(0xFFFF6A3D), Color(0xFFC23C14)]) : null,
+        gradient: status == 'done'
+            ? mhGradient(180, const [Color(0xFFFF6A3D), Color(0xFFC23C14)])
+            : null,
         color: status == 'done' ? null : color,
         borderRadius: BorderRadius.circular(4),
         border: border == null ? null : Border.all(color: border),
@@ -756,7 +983,9 @@ class _HatchPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final paint = Paint()..color = const Color(0x9EFF5A2E);
     canvas.save();
-    canvas.clipRRect(RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(4)));
+    canvas.clipRRect(
+      RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(4)),
+    );
     for (var x = -size.height; x < size.width + size.height; x += 8) {
       final path = Path()
         ..moveTo(x, size.height)
@@ -774,7 +1003,11 @@ class _HatchPainter extends CustomPainter {
 }
 
 class _Legend extends StatelessWidget {
-  const _Legend({required this.label, required this.color, this.hatched = false});
+  const _Legend({
+    required this.label,
+    required this.color,
+    this.hatched = false,
+  });
 
   final String label;
   final Color color;
@@ -791,7 +1024,12 @@ class _Legend extends StatelessWidget {
           height: 8,
           child: hatched
               ? CustomPaint(painter: _HatchPainter())
-              : Container(decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2))),
+              : Container(
+                  decoration: BoxDecoration(
+                    color: color,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
         ),
         const SizedBox(width: 5),
         Text(label, style: sans(9.5, em: .02, color: tok.dim)),
