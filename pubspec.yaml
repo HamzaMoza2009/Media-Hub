@@ -1,0 +1,24 @@
+name: media_hub
+description: "Media Hub: tasks, footage and the shared library for the school media team."
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_inappwebview: ^6.1.5
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/web/index.html
+    - assets/web/css/
+    - assets/web/js/
+    - assets/web/assets/img/
+    - assets/web/assets/fonts/

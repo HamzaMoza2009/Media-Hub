@@ -1,0 +1,120 @@
+name: Build Android and Windows
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # The repo keeps lib/, assets/ and this workflow; the platform folders are
+      # generated here so they always match the Flutter version in use.
+      - name: Generate the platform folders
+        run: flutter create --platforms=android,windows --project-name media_hub --org com.mediahub .
+
+      # flutter create writes a widget test for its own counter app; this project
+      # has no such widget, and the analyzer would fail on it.
+      - name: Drop the generated sample test
+        run: rm -rf test
+
+      - name: Patch the Android manifest for the bundled prototype
+        run: python3 tool/patch_android_manifest.py
+
+      - name: Install packages
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Build the APK
+        run: flutter build apk --release
+
+      - name: Upload the APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: media-hub-android
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+
+  windows:
+    name: Windows build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate the platform folders
+        run: flutter create --platforms=android,windows --project-name media_hub --org com.mediahub .
+
+      - name: Install packages
+        run: flutter pub get
+
+      - name: Build the Windows app
+        run: flutter build windows --release
+
+      - name: Zip the Windows build
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Path build/windows -Recurse -Filter media_hub.exe | Select-Object -First 1
+          if (-not $exe) { throw "media_hub.exe was not built" }
+          Write-Host "Packaging $($exe.DirectoryName)"
+          Compress-Archive -Path "$($exe.DirectoryName)/*" -DestinationPath media-hub-windows.zip
+
+      - name: Upload the Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: media-hub-windows
+          path: media-hub-windows.zip
+          if-no-files-found: error
+
+  release:
+    name: Publish the release
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+
+      - name: Collect the files
+        run: |
+          mv dist/media-hub-android/app-release.apk dist/media-hub-android.apk
+          mv dist/media-hub-windows/media-hub-windows.zip dist/media-hub-windows.zip
+          ls -l dist
+
+      - name: Publish
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Media Hub 1.0.0
+          make_latest: true
+          body: |
+            Media Hub for Android and Windows, built from `main`.
+
+            - `media-hub-android.apk` for Android phones and tablets
+            - `media-hub-windows.zip`: unzip it and run `media_hub.exe` on Windows 10 or 11
+          files: |
+            dist/media-hub-android.apk
+            dist/media-hub-windows.zip
