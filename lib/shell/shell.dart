@@ -17,6 +17,17 @@ class Shell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Android draws the app edge to edge, so without this the system status
+    // bar sits on top of the topbar and the page starts under it. On the web
+    // and on desktop the inset is zero, so nothing moves there.
+    return SafeArea(
+      top: true,
+      bottom: false,
+      child: _chrome(context),
+    );
+  }
+
+  Widget _chrome(BuildContext context) {
     if (!isDesktop) {
       return Stack(
         children: [
