@@ -33,7 +33,7 @@ jobs:
         run: rm -rf test
       - name: Apply the app icon
         run: |
-          cp -r icons/android/res/. android/app/src/main/res/
+          cp -r icons/launcher/res/. android/app/src/main/res/
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
           cp icons/web/favicon.png web/favicon.png
           cp icons/web/Icon-192.png icons/web/Icon-512.png icons/web/Icon-maskable-192.png icons/web/Icon-maskable-512.png web/icons/

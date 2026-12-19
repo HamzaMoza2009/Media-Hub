@@ -41,7 +41,7 @@ jobs:
       # adaptive mask would crop the clapperboard and the pen.
       - name: Apply the app icon
         run: |
-          cp -r icons/android/res/. android/app/src/main/res/
+          cp -r icons/launcher/res/. android/app/src/main/res/
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
 
       - name: Install packages
@@ -79,9 +79,9 @@ jobs:
       # the Flutter mark.
       - name: Apply the app icon
         run: |
-          Copy-Item -Path icons/android/res/* -Destination android/app/src/main/res/ -Recurse -Force
+          Copy-Item -Path icons/launcher/res/* -Destination android/app/src/main/res/ -Recurse -Force
           Remove-Item -Recurse -Force android/app/src/main/res/mipmap-anydpi-v26 -ErrorAction SilentlyContinue
-          Copy-Item -Path icons/windows/app_icon.ico -Destination windows/runner/resources/app_icon.ico -Force
+          Copy-Item -Path icons/launcher/app_icon.ico -Destination windows/runner/resources/app_icon.ico -Force
 
       - name: Install packages
         run: flutter pub get
