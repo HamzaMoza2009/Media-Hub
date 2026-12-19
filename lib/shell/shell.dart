@@ -425,7 +425,7 @@ class ScreenFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDesktop = MhTheme.of(context).isDesktop;
-    final double headTop = headPad ? 24 : 0;
+    final double headTop = headPad ? 32 : 0;
     final EdgeInsets pad = isDesktop
         ? EdgeInsets.fromLTRB(flush ? 0 : 30, flush ? 0 : 8 + headTop, flush ? 0 : 30, 56)
         : EdgeInsets.fromLTRB(flush ? 0 : 18, flush ? 0 : 6 + headTop, flush ? 0 : 18, 112);
