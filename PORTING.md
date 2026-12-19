@@ -94,10 +94,14 @@ has been corrected in the app.
 - **Desktop heroes.** `.detail-hero` and `.course-hero` are 300px tall with a
   20px radius from 1000px up (186px and 158px respectively on phones). The app
   had them at 250px and 158px on desktop.
-- **Admin stats.** All four `.ast` tiles are the same plain card (radius
-  `--r-card`, padding 15/15/13, `rgba(255,255,255,.05)`); the app made the first
-  one a gradient hero. Team progress fills are `linear-gradient(90deg, accent,
-  #ff3d76)`; the app was filling with accent to `#ff8a5c`.
+- **Admin stats.** The first `.ast` tile is a gradient hero card
+  (`base.css:879 .ast:first-child{background:var(--g-warm)}`, white text at 90%)
+  and the other three are plain cards (radius `--r-card`, padding 15/15/13,
+  `rgba(255,255,255,.05)`). Team progress fills are
+  `linear-gradient(90deg, accent, #ff3d76)`; the app was filling with accent to
+  `#ff8a5c`. The bar also has to stretch: the prototype's `.bar` is the full
+  card width (939px at 1280), and a Flutter `Column` centres its children
+  unless `crossAxisAlignment: stretch` is set.
 - **Copy.** The sample-work chip on the application screen reads "Ready", not
   the status label "Done".
 
