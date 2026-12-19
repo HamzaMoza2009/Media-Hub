@@ -4,6 +4,7 @@ import '../app.dart';
 import '../data/models.dart';
 import '../data/seed.dart';
 import '../shell/shell.dart';
+import '../state/app_state.dart';
 import '../theme/tokens.dart';
 import '../widgets/common.dart';
 import '../widgets/icons.dart';
@@ -749,13 +750,130 @@ class _LeaderStrip extends StatelessWidget {
                   label: 'Revision',
                   small: true,
                   kind: BtnKind.ghost,
-                  onTap: () => state.leaderDecide(t.id, false, note: 'Sent back for another pass.'),
+                  onTap: () => askRevisionNote(context, state, t),
                 ),
               ],
             ),
             if (t != queue.last) const SizedBox(height: 10),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// The leader writes the feedback themselves; a revision without a note is
+/// refused here for the same reason it is refused on the admin side.
+Future<void> askRevisionNote(BuildContext context, AppState state, Task t) async {
+  final controller = TextEditingController();
+  final member = state.person(t.memberId.isEmpty ? (t.assignee ?? t.leaderId) : t.memberId).firstName;
+  final note = await showDialog<String>(
+    context: context,
+    barrierColor: const Color(0x99000000),
+    builder: (ctx) => _RevisionNoteDialog(title: t.title, member: member, controller: controller),
+  );
+  if (note == null) return;
+  state.leaderDecide(t.id, false, note: note);
+  controller.dispose();
+}
+
+class _RevisionNoteDialog extends StatefulWidget {
+  const _RevisionNoteDialog({required this.title, required this.member, required this.controller});
+
+  final String title;
+  final String member;
+  final TextEditingController controller;
+
+  @override
+  State<_RevisionNoteDialog> createState() => _RevisionNoteDialogState();
+}
+
+class _RevisionNoteDialogState extends State<_RevisionNoteDialog> {
+  bool _missing = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final tok = MhTheme.colors(context);
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 22, vertical: 22),
+      child: Container(
+        width: 430,
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: tok.surface2,
+          borderRadius: BorderRadius.circular(R.card),
+          border: Border.all(color: tok.line),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('Send it back with a note', style: sans(15.5, weight: 700, color: tok.text)),
+            const SizedBox(height: 6),
+            Text(
+              '${widget.title} goes back to ${widget.member} with your feedback.',
+              style: sans(12, lh: 1.5, color: tok.muted),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              decoration: BoxDecoration(
+                color: tok.field,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: _missing ? tok.accent : tok.line),
+              ),
+              child: TextField(
+                controller: widget.controller,
+                autofocus: true,
+                maxLines: 3,
+                style: sans(12.5, lh: 1.5, color: tok.text),
+                decoration: InputDecoration(
+                  isDense: true,
+                  border: InputBorder.none,
+                  hintText: 'What has to change before this can go to Miss Maha?',
+                  hintStyle: sans(12.5, lh: 1.5, color: tok.dim),
+                ),
+                onChanged: (_) {
+                  if (_missing) setState(() => _missing = false);
+                },
+              ),
+            ),
+            if (_missing) ...[
+              const SizedBox(height: 7),
+              Text('A revision needs a note.', style: sans(11.5, weight: 600, color: tok.accent)),
+            ],
+            const SizedBox(height: 13),
+            Row(
+              children: [
+                Expanded(
+                  child: Btn(
+                    label: 'Cancel',
+                    block: true,
+                    onTap: () => Navigator.of(context).pop(),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Btn(
+                    label: 'Send revision',
+                    icon: 'undo',
+                    kind: BtnKind.primary,
+                    block: true,
+                    onTap: () {
+                      final text = widget.controller.text.trim();
+                      if (text.isEmpty) {
+                        setState(() => _missing = true);
+                        return;
+                      }
+                      Navigator.of(context).pop(text);
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
