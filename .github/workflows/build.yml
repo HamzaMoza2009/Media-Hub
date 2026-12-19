@@ -35,9 +35,6 @@ jobs:
       - name: Drop the generated sample test
         run: rm -rf test
 
-      - name: Patch the Android manifest for the bundled prototype
-        run: python3 tool/patch_android_manifest.py
-
       - name: Install packages
         run: flutter pub get
 

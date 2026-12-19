@@ -1,0 +1,576 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+
+import '../data/models.dart';
+import '../data/seed.dart';
+import 'assistant.dart';
+
+/// What a role can reach, from the prototype's `CAPS` table.
+class Caps {
+  const Caps({
+    required this.tasks,
+    required this.createTask,
+    required this.library,
+    required this.manageLibrary,
+    required this.teamScope,
+    required this.admin,
+    required this.course,
+  });
+
+  final bool tasks;
+  final bool createTask;
+  final bool library;
+  final bool manageLibrary;
+  final String teamScope; // none | own | all
+  final bool admin;
+  final bool course;
+}
+
+const Map<String, Caps> caps = {
+  'guest': Caps(tasks: false, createTask: false, library: false, manageLibrary: false, teamScope: 'none', admin: false, course: true),
+  'member': Caps(tasks: true, createTask: false, library: true, manageLibrary: false, teamScope: 'own', admin: false, course: false),
+  'lead': Caps(tasks: true, createTask: true, library: true, manageLibrary: false, teamScope: 'own', admin: false, course: false),
+  'admin': Caps(tasks: true, createTask: true, library: true, manageLibrary: true, teamScope: 'all', admin: true, course: false),
+};
+
+class NavItem {
+  const NavItem({required this.path, required this.label, required this.icon});
+
+  final String path;
+  final String label;
+  final String icon;
+}
+
+class ComposeDraft {
+  String title = '';
+  String desc = '';
+  String type = 'normal';
+  String team = 'design';
+  String due = '';
+}
+
+class ShareDraft {
+  ShareDraft({
+    required this.kind,
+    required this.id,
+    required this.img,
+    required this.isVideo,
+    required this.title,
+    required this.res,
+    required this.dur,
+    required this.caption,
+  });
+
+  final String kind;
+  final String id;
+  final String img;
+  final bool isVideo;
+  final String title;
+  final String res;
+  final String dur;
+  String caption;
+  String? sent;
+}
+
+class NotificationItem {
+  const NotificationItem({required this.icon, required this.title, required this.meta, required this.unread});
+
+  final String icon;
+  final String title;
+  final String meta;
+  final bool unread;
+}
+
+class AppState extends ChangeNotifier {
+  Person? user;
+  String route = '/signin';
+  String filter = 'all';
+  String team = 'all';
+  String cat = 'All';
+  String query = '';
+  String libTab = 'drive';
+  List<ChatMessage> chat = [];
+  List<JoinRequest> requests = List.of(Seed.requests);
+  final Map<int, bool> course = {};
+  String applyTeam = 'design';
+  bool applied = false;
+  bool loading = false;
+  String theme = 'dark';
+  bool notifOpen = false;
+  bool notifRead = false;
+  String? taskSheet;
+  ComposeDraft? compose;
+  ShareDraft? share;
+  String? toastMessage;
+  int toastSeq = 0;
+
+  final List<Task> tasks = Seed.tasks();
+
+  Timer? _loadTimer;
+  Timer? _toastTimer;
+
+  bool get isDark => theme == 'dark';
+
+  Person person(String? id) {
+    if (id == null || id.isEmpty) {
+      return const Person(
+        id: '',
+        name: 'Unassigned',
+        role: '',
+        team: '',
+        title: 'Unassigned',
+        color: '#8a8a95',
+        initials: '—',
+      );
+    }
+    for (final p in Seed.people) {
+      if (p.id == id) return p;
+    }
+    return Person(id: id, name: id, role: '', team: 'design', title: '', color: '#8a8a95', initials: '?');
+  }
+
+  Person? get currentUser => user;
+
+  Caps get capsFor => caps[user?.role ?? 'guest']!;
+
+  String teamName(Person? u) {
+    if (u == null || u.team.isEmpty) return 'No team';
+    final t = Seed.teams[u.team];
+    return t?.name ?? 'No team';
+  }
+
+  Task? task(String id) {
+    for (final t in tasks) {
+      if (t.id == id) return t;
+    }
+    return null;
+  }
+
+  Progress? progressOf(Task t) {
+    if (!t.isTree || t.subtasks.isEmpty) {
+      if (!t.isTree) return null;
+      return const Progress(done: 0, total: 0);
+    }
+    final done = t.subtasks.where((s) => s.status == 'done').length;
+    return Progress(done: done, total: t.subtasks.length);
+  }
+
+  List<Task> taskScope() {
+    final u = user;
+    if (u == null) return const [];
+    final c = capsFor;
+    if (!c.tasks) return const [];
+    if (u.role == 'admin') {
+      return team == 'all' ? tasks : tasks.where((t) => t.team == team).toList();
+    }
+    return tasks.where((t) => t.team == u.team).toList();
+  }
+
+  List<NavItem> navFor(Person? u) {
+    if (u == null) return const [];
+    if (u.role == 'guest') {
+      return const [
+        NavItem(path: '/course', label: 'Course', icon: 'play'),
+        NavItem(path: '/status', label: 'Status', icon: 'file'),
+        NavItem(path: '/assistant', label: 'Ask', icon: 'sparkle'),
+      ];
+    }
+    final base = <NavItem>[
+      const NavItem(path: '/home', label: 'Home', icon: 'home'),
+      const NavItem(path: '/tasks', label: 'Tasks', icon: 'tasks'),
+    ];
+    if (u.role == 'admin') {
+      base.add(const NavItem(path: '/requests', label: 'Approvals', icon: 'userPlus'));
+    }
+    base.add(const NavItem(path: '/library', label: 'Library', icon: 'library'));
+    if (u.role != 'admin') {
+      base.add(const NavItem(path: '/team', label: 'Team', icon: 'users'));
+    }
+    base.add(const NavItem(path: '/assistant', label: 'Ask', icon: 'sparkle'));
+    return base.length > 5 ? base.sublist(0, 5) : base;
+  }
+
+  static const Map<String, List<String>> _routes = {
+    'guest': ['/home', '/course', '/status', '/apply', '/assistant', '/profile'],
+    'member': ['/home', '/tasks', '/library', '/team', '/assistant', '/profile'],
+    'lead': ['/home', '/tasks', '/library', '/team', '/assistant', '/profile'],
+    'admin': ['/home', '/tasks', '/library', '/team', '/assistant', '/admin', '/requests', '/profile'],
+  };
+
+  bool canVisit(String path) {
+    final u = user;
+    if (u == null) return path == '/signin';
+    if (path == '/signin') return true;
+    final list = _routes[u.role] ?? const <String>[];
+    final base = path.startsWith('/tasks/') ? '/tasks' : path;
+    return list.contains(base);
+  }
+
+  String pageTitle(String path) {
+    if (path.startsWith('/tasks/')) return 'Task detail';
+    const titles = {
+      '/home': 'Home',
+      '/tasks': 'Tasks',
+      '/library': 'Library',
+      '/team': 'Team',
+      '/assistant': 'Assistant',
+      '/admin': 'Overview',
+      '/requests': 'Approvals',
+      '/course': 'Course',
+      '/status': 'Application',
+      '/apply': 'Application',
+      '/profile': 'Profile',
+    };
+    return titles[path] ?? 'Media Hub';
+  }
+
+  void closeOverlays() {
+    compose = null;
+    share = null;
+    notifOpen = false;
+    taskSheet = null;
+  }
+
+  void go(String path) {
+    var target = path;
+    if (!canVisit(target)) {
+      target = (user != null && user!.role == 'guest') ? '/course' : '/home';
+    }
+    route = target;
+    closeOverlays();
+    loading = true;
+    notifyListeners();
+    _loadTimer?.cancel();
+    _loadTimer = Timer(const Duration(milliseconds: 330), () {
+      loading = false;
+      notifyListeners();
+    });
+  }
+
+  void signIn(String id) {
+    user = person(id);
+    chat = seedChat(user!, this);
+    applied = false;
+    course.clear();
+    go(user!.role == 'guest' ? '/course' : '/home');
+  }
+
+  void signOut() {
+    user = null;
+    chat = [];
+    share = null;
+    go('/signin');
+  }
+
+  void setTheme(String value) {
+    final next = value == 'toggle' ? (isDark ? 'light' : 'dark') : value;
+    if (next == theme) return;
+    theme = next;
+    notifyListeners();
+  }
+
+  void openNotifications() {
+    share = null;
+    notifOpen = true;
+    notifyListeners();
+  }
+
+  void closeNotifications() {
+    notifOpen = false;
+    notifyListeners();
+  }
+
+  void markNotificationsRead() {
+    notifRead = true;
+    notifyListeners();
+    toast('All caught up');
+  }
+
+  void openTaskSheet(String id) {
+    taskSheet = id;
+    notifyListeners();
+  }
+
+  void closeTaskSheet() {
+    taskSheet = null;
+    go('/tasks');
+  }
+
+  List<NotificationItem> notifications() {
+    if (notifRead) return const [];
+    return const [
+      NotificationItem(icon: 'tasks', title: 'Omar assigned you “Basketball semifinal gallery”', meta: '12 min ago', unread: true),
+      NotificationItem(icon: 'message', title: 'Salma commented on “Team portrait retouch — batch 2”', meta: '1 hour ago', unread: true),
+      NotificationItem(icon: 'clock', title: '“Instagram carousel — semifinal result” is due today', meta: '3 hours ago', unread: false),
+      NotificationItem(icon: 'userPlus', title: 'Laila Ibrahim applied to join Photography', meta: 'yesterday', unread: false),
+    ];
+  }
+
+  // ---------------- tasks ----------------
+  void claimTask(String id) {
+    final t = task(id);
+    final u = user;
+    if (t == null || u == null || t.assignee != null) return;
+    t.assignee = u.id;
+    if (t.status == 'todo') t.status = 'progress';
+    toast('Claimed — ${t.shortTitle} is yours');
+    notifyListeners();
+  }
+
+  void releaseTask(String id) {
+    final t = task(id);
+    final u = user;
+    if (t == null || u == null) return;
+    if (t.assignee != u.id && u.role != 'admin') return;
+    t.assignee = null;
+    toast('Released to the open pool');
+    go('/tasks');
+  }
+
+  void toggleComplete(String id) {
+    final t = task(id);
+    if (t == null) return;
+    t.status = t.status == 'done' ? 'progress' : 'done';
+    toast(t.status == 'done' ? 'Task marked done — share it now' : 'Task reopened');
+    notifyListeners();
+  }
+
+  void toggleSubtask(String taskId, String subtaskId) {
+    final t = task(taskId);
+    if (t == null) return;
+    for (final s in t.subtasks) {
+      if (s.id != subtaskId) continue;
+      s.status = s.status == 'done' ? 'todo' : 'done';
+      final pr = progressOf(t)!;
+      if (pr.done == pr.total) t.status = 'review';
+      toast('Subtask ${s.status == 'done' ? 'done' : 'reopened'} · parent ${pr.done}/${pr.total}');
+      break;
+    }
+    notifyListeners();
+  }
+
+  void cycleStatus(String id, int dir) {
+    final t = task(id);
+    if (t == null) return;
+    const order = ['todo', 'progress', 'review', 'done'];
+    final i = order.indexOf(t.status);
+    t.status = order[(i + dir + 4) % 4];
+    const label = {'todo': 'To do', 'progress': 'In progress', 'review': 'In review', 'done': 'Done'};
+    final title = t.title.length > 24 ? '${t.title.substring(0, 24)}…' : t.title;
+    toast('$title → ${label[t.status]}');
+    notifyListeners();
+  }
+
+  void openCompose() {
+    final u = user;
+    final draft = ComposeDraft();
+    draft.team = (u != null && Seed.teams.containsKey(u.team)) ? u.team : 'design';
+    compose = draft;
+    notifyListeners();
+  }
+
+  void closeCompose() {
+    compose = null;
+    notifyListeners();
+  }
+
+  static String fmtDue(String iso) {
+    if (iso.isEmpty) return 'No deadline';
+    final d = DateTime.tryParse('${iso}T12:00:00');
+    if (d == null) return 'No deadline';
+    const wd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const mo = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return '${wd[d.weekday % 7]} ${d.day} ${mo[d.month - 1]}';
+  }
+
+  void createTask() {
+    final c = compose;
+    if (c == null || c.title.trim().isEmpty) return;
+    final id = 't${tasks.length + 30}';
+    tasks.insert(
+      0,
+      Task(
+        id: id,
+        type: c.type,
+        team: c.team,
+        title: c.title.trim(),
+        desc: c.desc.trim().isEmpty ? 'No description yet.' : c.desc.trim(),
+        assignee: null,
+        status: 'todo',
+        priority: 'medium',
+        deadline: fmtDue(c.due),
+        due: c.due,
+        image: 'assets/img/shoot-bookfair.jpg',
+        subtasks: <Subtask>[],
+        comments: const [],
+        attachments: const [],
+      ),
+    );
+    final wasTree = c.type == 'tree';
+    compose = null;
+    taskSheet = null;
+    filter = 'all';
+    toast(wasTree ? 'Tree task created — add its first subtask' : 'Task created');
+    go('/tasks');
+  }
+
+  // ---------------- share ----------------
+  static String draftCaption(String kind, Object item) {
+    if (kind == 'task') {
+      final t = item as Task;
+      final team = Seed.teams[t.team]!.name;
+      return '${t.title} — $team team, Media Hub.\nShot, cut and graded by the school media team this week. #MediaHub #SchoolMedia';
+    }
+    final a = item as AssetItem;
+    return '${a.name} from our ${a.cat} library.\nEverything the Media Hub team shoots and edits lives here. #MediaHub #SchoolMedia';
+  }
+
+  void openShare(String kind, String id) {
+    if (kind == 'task') {
+      final t = task(id);
+      if (t == null) return;
+      final isVideo = t.type == 'tree';
+      share = ShareDraft(
+        kind: kind,
+        id: id,
+        img: t.image ?? 'assets/img/shoot-track.jpg',
+        isVideo: isVideo,
+        title: t.title,
+        res: isVideo ? '1920 × 1080' : '2400 × 1600',
+        dur: isVideo ? (Seed.durations[t.id] ?? '00:42') : '',
+        caption: draftCaption(kind, t),
+      );
+    } else {
+      AssetItem? found;
+      for (final a in Seed.library) {
+        if (a.id == id) found = a;
+      }
+      if (found == null) return;
+      final isVideo = found.type == 'vid';
+      share = ShareDraft(
+        kind: kind,
+        id: id,
+        img: found.img,
+        isVideo: isVideo,
+        title: found.name,
+        res: isVideo ? '1920 × 1080' : '2400 × 1600',
+        dur: isVideo ? (Seed.durations[found.id] ?? '00:42') : '',
+        caption: draftCaption(kind, found),
+      );
+    }
+    notifyListeners();
+  }
+
+  void closeShare() {
+    share = null;
+    notifyListeners();
+  }
+
+  void shareTo(String platform) {
+    final s = share;
+    if (s == null) return;
+    s.sent = platform;
+    toast('Opening $platform…');
+    notifyListeners();
+  }
+
+  // ---------------- guest ----------------
+  void toggleModule(int n) {
+    course[n] = !(course[n] ?? false);
+    notifyListeners();
+    toast(course[n]! ? 'Module complete' : 'Module reopened');
+  }
+
+  void setApplyTeam(String id) {
+    applyTeam = id;
+    notifyListeners();
+  }
+
+  void apply() {
+    applied = true;
+    go('/status');
+    toast('Application sent to Miss Maha');
+  }
+
+  // ---------------- approvals ----------------
+  void resolveRequest(String id, bool approve) {
+    JoinRequest? r;
+    for (final item in requests) {
+      if (item.id == id) r = item;
+    }
+    requests = requests.where((x) => x.id != id).toList();
+    notifyListeners();
+    toast(r == null
+        ? 'Done'
+        : (approve
+            ? '${person(r.person).firstName} added to ${Seed.teams[r.team]!.name}'
+            : 'Request declined'));
+  }
+
+  // ---------------- assistant ----------------
+  void ask(String question) {
+    final u = user;
+    if (u == null) return;
+    chat = [
+      ...chat,
+      ChatMessage(role: 'user', html: question),
+      ChatMessage(role: 'ai', html: aiReply(question, u, this)),
+    ];
+    notifyListeners();
+  }
+
+  // ---------------- filters ----------------
+  void setFilter(String value) {
+    filter = value;
+    notifyListeners();
+  }
+
+  void setTeam(String value) {
+    team = value;
+    notifyListeners();
+  }
+
+  void setCat(String value) {
+    cat = value;
+    notifyListeners();
+  }
+
+  void setQuery(String value) {
+    query = value;
+    notifyListeners();
+  }
+
+  void clearSearch() {
+    query = '';
+    cat = 'All';
+    notifyListeners();
+  }
+
+  void setLibTab(String value) {
+    libTab = value;
+    cat = 'All';
+    query = '';
+    notifyListeners();
+  }
+
+  void notify() => notifyListeners();
+
+  void toast(String message) {
+    toastMessage = message;
+    toastSeq++;
+    notifyListeners();
+    _toastTimer?.cancel();
+    _toastTimer = Timer(const Duration(milliseconds: 2200), () {
+      toastMessage = null;
+      notifyListeners();
+    });
+  }
+
+  @override
+  void dispose() {
+    _loadTimer?.cancel();
+    _toastTimer?.cancel();
+    super.dispose();
+  }
+}

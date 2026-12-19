@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import 'src/app.dart';
+import 'app.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runMediaHub();
+  runApp(const MediaHubApp());
 }

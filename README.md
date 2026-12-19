@@ -2,15 +2,16 @@
 
 Media Hub is the school media team's workspace: tasks, footage, the shared asset
 library, team pages, an assistant, and a course-to-application flow for guests.
-This repo packages that prototype as an app for **Android** and **Windows**.
+This repo is that prototype rewritten as a native Flutter app for **Android** and
+**Windows**.
 
-The screens, English copy, colours, type sizes, radii, spacing, icons, seed data
-and behaviour are the prototype's own, unchanged: 12 people, 3 teams, 17 tasks,
-the library, the drive, the course modules, join requests, hash navigation, the
-open pool with Claim and Release, swipe to change a task's status, filters with
-counts, tree tasks with subtasks and progress, the create sheet, the scripted
-assistant, the admin overview and approvals, the guest course and application,
-and both light and dark themes.
+Same screens, same English copy word for word, same colours, type sizes, radii,
+spacing and icons, same seed data (12 people, 3 teams, 17 tasks, the library, the
+drive, the course modules, join requests), and the same behaviour: hash-style
+navigation, the open pool with Claim and Release, swipe a card to change its
+status, filters with counts, tree tasks with subtasks and progress, the create
+sheet that starts unowned, the scripted assistant, the admin overview and
+approvals, the guest course and application, and both light and dark themes.
 
 ## Download
 
@@ -23,8 +24,7 @@ and both light and dark themes.
 | Windows 10 and 11 | `media-hub-windows.zip` | Unzip the folder and run `media_hub.exe`. |
 
 Both files are built by GitHub Actions on every push to `main` and published on
-the [Releases page](../../releases). Windows needs the Microsoft Edge WebView2
-runtime, which ships with Windows 11 and with current Windows 10 updates.
+the [Releases page](../../releases).
 
 Pick any account on the sign-in screen to look around:
 
@@ -54,13 +54,13 @@ Sign in, and the same screens on a phone:
 ![Home on a phone](docs/screenshots/08-home-mobile.png)
 ![Tasks on a phone](docs/screenshots/09-tasks-mobile.png)
 
-The layouts are responsive the way the prototype is: the sidebar and the two
-column home appear above 1000px, and a phone gets the bottom tab bar.
+The layouts are responsive the way the prototype is: a sidebar and the two column
+home above 1000px, the floating pill tab bar below it.
 
 ## What the app does
 
 - **Home**: the production hero for the team's current shoot, the count mosaic
-  (my tasks, overdue, done, today, next deadline), a film strip of the crew's
+  (my tasks, overdue, done, today, next deadline), the film strip of the crew's
   latest frames, next deadlines and crew activity.
 - **Tasks**: all, normal, tree and mine filters with counts; the open pool where
   unowned work waits for a Claim; lanes for in progress, in review, to do and
@@ -71,7 +71,7 @@ column home appear above 1000px, and a phone gets the bottom tab bar.
   categories, download and share.
 - **Team**: the three crews, their leads, members and open counts, plus the
   guests in the course for an admin.
-- **Ask**: the scripted assistant, which answers from the same task, course and
+- **Ask**: the scripted assistant, answering from the same task, course and
   application data.
 - **Admin**: overview stats, progress by team, who finished what, join requests
   and approvals.
@@ -84,44 +84,49 @@ column home appear above 1000px, and a phone gets the bottom tab bar.
 
 ```
 lib/
-  main.dart                  entry point
-  src/app.dart               the app shell and the web view
-  src/prototype_server.dart  serves assets/web over loopback HTTP
-assets/web/                  the prototype itself: index.html, css/, js/, assets/
-tool/patch_android_manifest.py
-.github/workflows/build.yml  builds the APK and the Windows app, publishes both
-docs/screenshots/            the captures above
+  main.dart            entry point
+  app.dart             app root, routing, toast layer, overlay host
+  theme/tokens.dart    every colour, radius, shadow and gradient from the CSS
+  data/models.dart     people, teams, tasks, subtasks, assets, course, requests
+  data/seed.dart       the prototype's seed data, item for item
+  state/app_state.dart state, capabilities, navigation and every action
+  state/assistant.dart the scripted replies, string for string
+  shell/shell.dart     sidebar, top bar, floating tab bar, page frame
+  screens/             sign in, home, tasks, task detail, library, team,
+                       assistant, admin, requests, course, status, apply, profile
+  widgets/             icons (the prototype's SVG paths), avatars, pills, tags,
+                       progress bars, buttons, the chat markup renderer
+  overlays/            create task, share, notifications
+assets/img/            the prototype's photography
+assets/fonts/          Inter and Space Grotesk, the same two faces the page loads
+prototype/             the original web build this app ports, unmodified
 ```
 
-The UI is the prototype, not a rewrite of it. `assets/web` holds the original
-`index.html`, the four stylesheets, the three scripts, the photography and the
-two typefaces, byte for byte as they are on the web. On launch the app starts a
-small HTTP server on `127.0.0.1`, serves that folder from it, and shows it in a
-web view. That keeps the relative asset paths, the `localStorage` theme key and
-every CSS detail exactly as they render in a browser, and it gives Windows the
-desktop layout instead of a stretched phone.
+`theme/tokens.dart` carries the values straight out of `base.css`, `screens.css`,
+`overhaul.css` and `fixes.css`: `#ff5a2e` for the accent, `#e0336b` / `#0f9b8e` /
+`#7c4dd6` for the three team rails, 20px cards, 28px screens, 999px pills, the
+`--t-body` 16.5px card titles and `--t-meta` 13px meta lines, and the gradients
+with their CSS stops and angles. `prototype/` is there to compare against.
 
-A Flutter rewrite with native widgets would have changed how the app looks: the
-editorial type scale, the gradients, the blurred chrome, the film strip, the
-conic progress ring and the swipe physics are all CSS. Handing over the same
-build keeps the app identical, which is what this port is for.
-
-Platform folders are not committed. The workflow runs `flutter create` for
+Platform folders are not committed: the workflow runs `flutter create` for
 `android` and `windows` on every build, so they always match the Flutter version
-in use, then patches the Android manifest for the loopback server (INTERNET
-permission and cleartext for `127.0.0.1`).
+in use.
 
 ## Run it from source
 
 ```bash
 flutter pub get
 flutter create --platforms=android,windows --project-name media_hub --org com.mediahub .
-python3 tool/patch_android_manifest.py   # Android only, after flutter create
 flutter run -d windows                   # or: flutter run -d <android device>
 ```
 
-Requires Flutter 3.38 or newer (Dart 3.10), the version the workflow uses. The APK and the Windows zip on the Releases page
-need nothing installed.
+Requires Flutter 3.38 or newer (Dart 3.10), the version the workflow uses.
+
+## Where the port differs from the browser
+
+A Flutter app cannot reproduce CSS pixel for pixel. The differences that remain
+are listed in [PORTING.md](PORTING.md), screen by screen, with what the browser
+does and what the app does instead.
 
 ## The web prototype
 
