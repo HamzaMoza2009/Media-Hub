@@ -77,9 +77,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
             ['drive', 'Team Drive', 'folder'],
             ['assets', 'Assets', 'library'],
           ])
-            Expanded(
-              child: GestureDetector(
-                onTap: () => state.setLibTab(entry[0]),
+            GestureDetector(
+              onTap: () => state.setLibTab(entry[0]),
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
                   decoration: BoxDecoration(
@@ -89,14 +88,13 @@ class _LibraryScreenState extends State<LibraryScreen> {
                         ? const [BoxShadow(color: Color(0x66000000), blurRadius: 2, offset: Offset(0, 1))]
                         : null,
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      MhIcon(entry[2], size: 13, color: tab == entry[0] ? tok.text : tok.muted),
-                      const SizedBox(width: 6),
-                      Text(entry[1], style: sans(12, weight: 600, color: tab == entry[0] ? tok.text : tok.muted)),
-                    ],
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    MhIcon(entry[2], size: 13, color: tab == entry[0] ? tok.text : tok.muted),
+                    const SizedBox(width: 6),
+                    Text(entry[1], style: sans(12, weight: 600, color: tab == entry[0] ? tok.text : tok.muted)),
+                  ],
                 ),
               ),
             ),
@@ -156,28 +154,13 @@ class _LibraryScreenState extends State<LibraryScreen> {
             onAction: state.clearSearch,
           ),
         _AssetGrid(items: items, isDesktop: isDesktop),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            MhIcon(caps.manageLibrary ? 'shield' : 'download', size: 12, color: tok.accent),
-            const SizedBox(width: 7),
-            Expanded(
-              child: Text(
-                caps.manageLibrary
-                    ? 'Admin: you can replace or retire assets here.'
-                    : 'View and download — assets are managed by the admin.',
-                style: sans(13, color: tok.dim),
-              ),
-            ),
-          ],
-        ),
       ],
     );
 
     final driveTab = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (caps.createTask || caps.manageLibrary) ...[
+        if (!isDesktop && (caps.createTask || caps.manageLibrary)) ...[
           const SizedBox(height: 4),
           Btn(
             label: 'Upload to Team Drive',

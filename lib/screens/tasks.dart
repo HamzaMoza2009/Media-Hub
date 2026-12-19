@@ -61,7 +61,7 @@ class TasksScreen extends StatelessWidget {
         const SizedBox(height: 8),
         RichText(
           text: TextSpan(
-            style: display(42, weight: 700, em: -.05, lh: .94, color: tok.text),
+            style: display(34, weight: 700, em: -.035, lh: 1.02, color: tok.text),
             children: [
               const TextSpan(text: 'Tasks'),
               TextSpan(text: '.', style: TextStyle(color: tok.accent)),
@@ -98,21 +98,8 @@ class TasksScreen extends StatelessWidget {
                   onTap: () => state.setTeam(k),
                 ),
             ],
-          )
-        else
-          Row(
-            children: [
-              MhIcon('eye', size: 12, color: tok.accent),
-              const SizedBox(width: 7),
-              Expanded(
-                child: Text(
-                  '${state.teamName(user)} tasks only${caps.createTask ? ' · you can create and assign inside this team' : ''}',
-                  style: sans(10.5, color: tok.dim),
-                ),
-              ),
-            ],
           ),
-        if (caps.createTask) ...[
+        if (!isDesktop && caps.createTask) ...[
           const SizedBox(height: 14),
           Btn(label: 'New task', icon: 'plus', kind: BtnKind.primary, block: true, onTap: state.openCompose),
         ],
@@ -129,7 +116,7 @@ class TasksScreen extends StatelessWidget {
               children: [
                 MhIcon('swipe', size: 14, color: tok.accent),
                 const SizedBox(width: 9),
-                Text('Swipe a card to change its status', style: sans(11.5, lh: 1.35, color: tok.muted)),
+                Text('Swipe a card to change its status', style: sans(12, lh: 1.35, color: tok.muted)),
                 const Spacer(),
                 MhIcon('arrowRight', size: 14, color: tok.accent),
               ],
@@ -237,7 +224,7 @@ class _Segment extends StatelessWidget {
       child: Row(
         children: [
           for (final item in items)
-            Expanded(
+            Flexible(
               child: GestureDetector(
                 onTap: () => onChanged(item[0] as String),
                 child: Container(
@@ -250,7 +237,7 @@ class _Segment extends StatelessWidget {
                         : null,
                   ),
                   child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
                         item[1] as String,

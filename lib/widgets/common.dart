@@ -169,7 +169,7 @@ class OverduePill extends StatelessWidget {
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
-        children: [Text('Overdue', style: sans(10.5, weight: 600, em: .01, color: const Color(0xFFFF7A5C)))],
+        children: [Text('Overdue', style: sans(12, weight: 600, em: .01, color: const Color(0xFFFF7A5C)))],
       ),
     );
   }
@@ -367,7 +367,7 @@ class Kicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tok = MhTheme.colors(context);
-    return Text(text.toUpperCase(), style: sans(9.5, weight: 700, em: .17, color: color ?? tok.muted));
+    return Text(text.toUpperCase(), style: sans(10.5, weight: 700, em: .14, color: color ?? tok.muted));
   }
 }
 
@@ -394,7 +394,7 @@ class SecHead extends StatelessWidget {
       padding: const EdgeInsets.only(top: 28, bottom: 13),
       child: Row(
         children: [
-          Text(num, style: display(10, weight: 700, em: .1, color: tok.accent)),
+          Text(num, style: display(10.5, weight: 700, em: .14, color: tok.accent)),
           const SizedBox(width: 10),
           Text(label, style: display(15.5, weight: 700, em: -.02, color: tok.text)),
           const SizedBox(width: 10),

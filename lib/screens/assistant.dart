@@ -19,6 +19,14 @@ class _AssistantScreenState extends State<AssistantScreen> {
   final ScrollController _scroll = ScrollController();
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scroll.hasClients) _scroll.jumpTo(_scroll.position.maxScrollExtent);
+    });
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     _scroll.dispose();
@@ -44,9 +52,10 @@ class _AssistantScreenState extends State<AssistantScreen> {
     final ctx = user.role == 'admin' ? 'All teams' : (user.role == 'guest' ? 'Course & application' : state.teamName(user));
     final scopeWord = user.role == 'guest' ? 'course' : (user.role == 'admin' ? 'program' : 'team');
     final hasUserMessage = state.chat.any((m) => m.role == 'user');
+    final chatWidth = isDesktop ? 820.0 : MediaQuery.of(context).size.width - 36;
 
     final header = Padding(
-      padding: EdgeInsets.fromLTRB(isDesktop ? 30 : 18, 8, isDesktop ? 30 : 18, 12),
+      padding: EdgeInsets.fromLTRB(isDesktop ? 0 : 18, 8, isDesktop ? 0 : 18, 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
@@ -56,7 +65,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
               children: [
                 const Kicker('Assistant'),
                 const SizedBox(height: 6),
-                Text('Ask Media Hub', style: display(34, weight: 700, em: -.035, lh: 1.02, color: tok.text)),
+                Text('Ask Media Hub', style: display(28, weight: 700, em: -.02, lh: 1.02, color: tok.text)),
               ],
             ),
           ),
@@ -112,7 +121,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
           Align(
             alignment: Alignment.centerRight,
             child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: (isDesktop ? 760 : 390) * (isDesktop ? .64 : .78)),
+              constraints: BoxConstraints(maxWidth: chatWidth * .78),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
                 decoration: BoxDecoration(
@@ -147,19 +156,22 @@ class _AssistantScreenState extends State<AssistantScreen> {
               ),
               const SizedBox(width: 9),
               Flexible(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
-                  decoration: BoxDecoration(
-                    color: tok.dark ? const Color(0x0EFFFFFF) : Colors.white,
-                    borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(15),
-                      topRight: Radius.circular(15),
-                      bottomLeft: Radius.circular(5),
-                      bottomRight: Radius.circular(15),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: chatWidth * .86),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+                    decoration: BoxDecoration(
+                      color: tok.dark ? const Color(0x0EFFFFFF) : Colors.white,
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(15),
+                        topRight: Radius.circular(15),
+                        bottomLeft: Radius.circular(5),
+                        bottomRight: Radius.circular(15),
+                      ),
+                      border: Border.all(color: tok.line),
                     ),
-                    border: Border.all(color: tok.dark ? tok.line : tok.line),
+                    child: HtmlBubble(m.html),
                   ),
-                  child: HtmlBubble(m.html),
                 ),
               ),
             ],
@@ -169,7 +181,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
     }
 
     final dock = Padding(
-      padding: EdgeInsets.fromLTRB(isDesktop ? 30 : 18, 10, isDesktop ? 30 : 18, isDesktop ? 20 : 18),
+      padding: EdgeInsets.fromLTRB(isDesktop ? 0 : 18, 10, isDesktop ? 0 : 18, isDesktop ? 20 : 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -240,28 +252,23 @@ class _AssistantScreenState extends State<AssistantScreen> {
 
     return Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 1140),
+        constraints: BoxConstraints(maxWidth: isDesktop ? 820 : double.infinity),
         child: Column(
           children: [
             header,
             Expanded(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: isDesktop ? 760 : double.infinity),
-                  child: SingleChildScrollView(
-                    controller: _scroll,
-                    padding: EdgeInsets.symmetric(horizontal: isDesktop ? 0 : 18),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (var i = 0; i < messages.length; i++) ...[
-                          if (i > 0) const SizedBox(height: 14),
-                          messages[i],
-                        ],
-                        const SizedBox(height: 6),
-                      ],
-                    ),
-                  ),
+              child: SingleChildScrollView(
+                controller: _scroll,
+                padding: EdgeInsets.symmetric(horizontal: isDesktop ? 0 : 18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = 0; i < messages.length; i++) ...[
+                      if (i > 0) const SizedBox(height: 12),
+                      messages[i],
+                    ],
+                    const SizedBox(height: 6),
+                  ],
                 ),
               ),
             ),

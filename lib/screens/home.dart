@@ -65,10 +65,10 @@ class _MemberHome extends StatelessWidget {
                 const SizedBox(height: 8),
                 RichText(
                   text: TextSpan(
-                    style: display(isDesktop ? 42 : 34, weight: 700, em: -.035, lh: 1.05, color: tok.text),
+                    style: display(26, weight: 700, em: -.03, lh: 1.05, color: tok.text),
                     children: [
                       const TextSpan(text: 'Morning, '),
-                      TextSpan(text: '${user.firstName}.', style: TextStyle(color: tok.accent)),
+                      TextSpan(text: '${user.firstName}.', style: TextStyle(color: tok.muted, fontVariations: const [FontVariation('wght', 500)], fontWeight: FontWeight.w500)),
                     ],
                   ),
                 ),
@@ -249,7 +249,7 @@ class _Hero extends StatelessWidget {
                     const SizedBox(height: 12),
                     RichText(
                       text: TextSpan(
-                        style: display(isDesktop ? 46 : 34, weight: 700, em: -.045, lh: .96, color: Colors.white),
+                        style: display(30, weight: 700, em: -.035, lh: 1.02, color: Colors.white),
                         children: [
                           TextSpan(text: bits.join(' ')),
                           if (lastWord.isNotEmpty)
@@ -267,17 +267,17 @@ class _Hero extends StatelessWidget {
                     const SizedBox(height: 12),
                     Row(
                       children: [
-                        Text(state.person(hero.assignee).firstName, style: sans(11, weight: 600, color: Colors.white)),
+                        Text(state.person(hero.assignee).firstName, style: sans(13, weight: 600, color: Colors.white)),
                         const SizedBox(width: 8),
-                        Text('·', style: sans(11, color: const Color(0xC7FFFFFF))),
+                        Text('·', style: sans(13, color: const Color(0xC7FFFFFF))),
                         const SizedBox(width: 8),
-                        Text(hero.deadline, style: sans(11, color: const Color(0xC7FFFFFF))),
+                        Text(hero.deadline, style: sans(13, color: const Color(0xC7FFFFFF))),
                         const SizedBox(width: 8),
-                        Text('·', style: sans(11, color: const Color(0xC7FFFFFF))),
+                        Text('·', style: sans(13, color: const Color(0xC7FFFFFF))),
                         const SizedBox(width: 8),
                         Text(
                           progress == null ? '1 file' : '${progress!.done}/${progress!.total} subtasks',
-                          style: sans(11, color: const Color(0xC7FFFFFF)),
+                          style: sans(13, color: const Color(0xC7FFFFFF)),
                         ),
                       ],
                     ),
@@ -452,11 +452,11 @@ class _Mosaic extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('$open', style: display(36, weight: 700, em: -.05, lh: .86, color: Colors.white)),
+                                Text('$open', style: display(56, weight: 700, em: -.05, lh: .86, color: Colors.white)),
                                 const SizedBox(height: 8),
                                 Text(
                                   (lead ? 'Team open' : 'My tasks').toUpperCase(),
-                                  style: sans(8.5, weight: 700, em: .13, color: const Color(0xD9FFFFFF)),
+                                  style: sans(11, weight: 700, em: .1, color: const Color(0xD9FFFFFF)),
                                 ),
                               ],
                             ),
@@ -479,7 +479,7 @@ class _Mosaic extends StatelessWidget {
                                       t.shortTitle,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: sans(10.5, color: const Color(0xE6FFFFFF)),
+                                      style: sans(11, color: const Color(0xE6FFFFFF)),
                                     ),
                                   ),
                                 ],
@@ -513,7 +513,7 @@ class _Mosaic extends StatelessWidget {
                               children: [
                                 Text('$overdue', style: display(34, weight: 700, em: -.05, lh: .92, color: Colors.white)),
                                 const SizedBox(height: 8),
-                                Text('OVERDUE', style: sans(10, weight: 700, em: .13, color: const Color(0xD9FFFFFF))),
+                                Text('OVERDUE', style: sans(10, weight: 700, em: .1, color: const Color(0xD9FFFFFF))),
                               ],
                             ),
                           ),
@@ -525,7 +525,7 @@ class _Mosaic extends StatelessWidget {
                           overdueTitle!,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: sans(10.5, color: const Color(0xE6FFFFFF)),
+                          style: sans(11, color: const Color(0xE6FFFFFF)),
                         ),
                     ],
                   ),
@@ -544,7 +544,7 @@ class _Mosaic extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      Text('$done', style: display(36, weight: 700, em: -.05, lh: .86, color: tok.text)),
+                      Text('$done', style: display(30, weight: 700, em: -.05, lh: .86, color: tok.text)),
                       const SizedBox(height: 8),
                       Text('DONE', style: sans(8.5, weight: 700, em: .13, color: tok.muted)),
                     ],
@@ -564,7 +564,7 @@ class _Mosaic extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      Text('$today', style: display(36, weight: 700, em: -.05, lh: .86, color: Colors.white)),
+                      Text('$today', style: display(30, weight: 700, em: -.05, lh: .86, color: Colors.white)),
                       const SizedBox(height: 8),
                       Text('TODAY', style: sans(8.5, weight: 700, em: .13, color: const Color(0xD9FFFFFF))),
                     ],
@@ -793,7 +793,7 @@ class _ShootCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(task.title, style: display(14.5, weight: 600, em: -.01, lh: 1.25, color: tok.text)),
+                    Text(task.title, style: sans(14.5, weight: 600, em: -.015, lh: 1.3, color: tok.text)),
                     const SizedBox(height: 9),
                     Row(
                       children: [

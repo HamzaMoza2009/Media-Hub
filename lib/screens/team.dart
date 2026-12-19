@@ -110,22 +110,7 @@ class TeamScreen extends StatelessWidget {
               ],
             ),
           ),
-        ] else
-          Padding(
-            padding: const EdgeInsets.only(top: 10),
-            child: Row(
-              children: [
-                MhIcon('lock', size: 12, color: tok.accent),
-                const SizedBox(width: 7),
-                Expanded(
-                  child: Text(
-                    "You see your own team's roster. Other teams stay with their leads.",
-                    style: sans(13, color: tok.dim),
-                  ),
-                ),
-              ],
-            ),
-          ),
+        ],
       ],
     );
   }
