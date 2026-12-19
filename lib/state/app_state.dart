@@ -519,16 +519,6 @@ class AppState extends ChangeNotifier {
     openRevisionNote(id);
   }
 
-  /// The member's only move: their own task, from To do to In progress.
-  void startTask(String id) {
-    final t = task(id);
-    final u = user;
-    if (t == null || u == null) return;
-    if (t.assignee != u.id || t.status != 'todo') return;
-    t.status = 'progress';
-    toast('${t.shortTitle} started — now in progress');
-    notifyListeners();
-  }
 
   // ---------------- revision note --------------
   /// Set while the leader is writing feedback for a revision. The note sheet

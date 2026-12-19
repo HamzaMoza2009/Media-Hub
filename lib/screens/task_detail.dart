@@ -266,8 +266,6 @@ class _TaskDetailBody extends StatelessWidget {
       ),
     );
 
-    // The member's only move: their own task, while it is still To do.
-    final canStart = task.assignee == user.id && task.status == 'todo';
     // The leader gets the same two moves the swipe gives them, as buttons,
     // because there is no swipe on desktop.
     final isTeamLead = user.role == 'lead' && task.team == user.team;
@@ -285,13 +283,6 @@ class _TaskDetailBody extends StatelessWidget {
           )
         else
           Btn(label: 'Deliver files', icon: 'upload', onTap: () {}),
-        if (canStart)
-          Btn(
-            label: 'Start',
-            icon: 'play',
-            kind: BtnKind.primary,
-            onTap: () => state.startTask(task.id),
-          ),
         if (isTeamLead) ...[
           Btn(
             label: 'Move back',
