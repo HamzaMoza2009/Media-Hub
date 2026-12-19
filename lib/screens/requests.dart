@@ -157,38 +157,44 @@ class _Seg extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tok = MhTheme.colors(context);
-    final children = [
-      for (final item in items)
-        GestureDetector(
-          onTap: () => onChanged(item[0] as String),
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 13),
-            decoration: BoxDecoration(
-              color: value == item[0] ? (tok.dark ? const Color(0x17FFFFFF) : Colors.white) : Colors.transparent,
-              borderRadius: BorderRadius.circular(999),
-              boxShadow: value == item[0]
-                  ? const [BoxShadow(color: Color(0x66000000), blurRadius: 2, offset: Offset(0, 1))]
-                  : null,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(item[1] as String, style: sans(12, weight: 600, color: value == item[0] ? tok.text : tok.muted)),
-                const SizedBox(width: 5),
-                Text('${item[2]}', style: sans(11.5, weight: 600, color: tok.muted.withValues(alpha: .55))),
-              ],
-            ),
-          ),
-        ),
-    ];
     return Container(
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
         color: tok.dark ? const Color(0x0AFFFFFF) : const Color(0x0E1A121E),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(wrap ? 16 : 999),
         border: Border.all(color: tok.dark ? tok.line : Colors.transparent),
       ),
-      child: wrap ? Wrap(spacing: 2, runSpacing: 2, children: children) : Row(children: [for (final c in children) Flexible(child: c)]),
+      child: Wrap(
+        spacing: 5,
+        runSpacing: 5,
+        children: [
+          for (final item in items)
+            GestureDetector(
+              onTap: () => onChanged(item[0] as String),
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+                decoration: BoxDecoration(
+                  color: value == item[0] ? (tok.dark ? const Color(0x1AFFFFFF) : Colors.white) : Colors.transparent,
+                  borderRadius: BorderRadius.circular(999),
+                  boxShadow: value == item[0]
+                      ? const [BoxShadow(color: Color(0x66000000), blurRadius: 2, offset: Offset(0, 1))]
+                      : null,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      item[1] as String,
+                      style: sans(12, weight: 600, color: value == item[0] ? tok.text : tok.muted),
+                    ),
+                    const SizedBox(width: 5),
+                    Text('${item[2]}', style: sans(11.5, weight: 600, color: tok.muted.withValues(alpha: .55))),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -331,13 +337,15 @@ class _ReviewCardState extends State<_ReviewCard> {
                 for (final a in t.attachments)
                   Container(
                     width: 150,
-                    padding: const EdgeInsets.all(9),
+                    height: 52,
+                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
                     decoration: BoxDecoration(
                       color: tok.dark ? const Color(0x08FFFFFF) : const Color(0x051A121E),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: tok.line),
                     ),
                     child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         if (a.src != null)
                           ClipRRect(
@@ -358,6 +366,7 @@ class _ReviewCardState extends State<_ReviewCard> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Column(
+                            mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
