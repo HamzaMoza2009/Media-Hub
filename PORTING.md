@@ -36,8 +36,9 @@ build. Nothing here is a redesign, and everything else matches the prototype.
 
 ### Home
 
-- Matches: the sidebar, the sticky glass top bar, the greeting with the accent
-  name, the hero still with its chips, tags, split-weight title and meta line,
+- Matches: the sidebar, the sticky glass top bar, the greeting (26px, the name
+  in muted weight 500 exactly as the last stylesheet sets it), the hero still
+  with its chips, tags, split-weight title and meta line,
   the summary card below the hero, the mosaic tiles with their gradients and
   numerals, next deadlines, crew activity and the ask button.
 - Differs: the sidebar's team line is a dot and the team name rather than the
@@ -51,3 +52,41 @@ build. Nothing here is a redesign, and everything else matches the prototype.
 - Fixed during comparison: the tags and pills were stretching to the full card
   width, because a Flutter `Container` with an `alignment` expands to fill its
   parent. They hug their text now, as the CSS ones do.
+
+## What the side-by-side pass changed
+
+Compared at 1280x720 against the browser build, screen by screen. Everything
+below was a real difference, measured off the live page's computed styles, and
+has been corrected in the app.
+
+- **Page heads.** The tasks head was 42px; the prototype's page title is 34px
+  (`--t-h1`, letter-spacing -.035em, line-height 1.02). The team and profile
+  heads are 40px in the prototype, with a smaller `.eyebrow` kicker (9.5px/600,
+  letter-spacing .14em) than the other screens' `.kicker` (10.5px/700).
+- **Home type.** The greeting is 26px with the name in muted weight 500, not
+  accent colour. The hero title is 30px with its last word at weight 500 and
+  72% white. The hero meta line is 13px. The mosaic numerals are 56px on the
+  big tile, 34px on the overdue tile and 30px on the two small ones, with 11px
+  uppercase labels.
+- **Segmented controls.** The prototype's `.segment` is a flex row, so its
+  buttons hug their text and sit at the left of a full-width track. The app had
+  them stretched into equal halves.
+- **In-page primary buttons.** `overhaul.css` hides `.btn.block` for new task
+  and upload from 1000px up, because the top bar already carries that action.
+  The app showed both at desktop.
+- **Role notes.** `overhaul.css` sets `.role-note{display:none}`, so the "you
+  see your own team's roster" and "assets are managed by the admin" lines never
+  appear in the prototype. The app was showing them.
+- **Assistant.** The prototype caps the chat head, the messages and the composer
+  at 820px and centres them (`.chat-screen` media query), with a 28px head and
+  12px message gap; the app had a 760px column with the head and composer full
+  width. The chat also opens scrolled to the newest message, which the app now
+  does too.
+
+## Still to compare
+
+- Task detail, admin, requests, and the guest course, application and status
+  screens at desktop.
+- Every screen at 390x844, and every screen in the light theme.
+- Home's hero block is taller in the app than in the page; the team roster rows
+  are about 9px shorter. Both are layout geometry, still open.
