@@ -22,6 +22,7 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
   late TextEditingController _title;
   late TextEditingController _desc;
   ComposeDraft? _draft;
+  final List<TextEditingController> _subtasks = [];
 
   @override
   void didChangeDependencies() {
@@ -32,6 +33,12 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
       _draft = draft;
       _title = TextEditingController(text: draft.title);
       _desc = TextEditingController(text: draft.desc);
+      for (final c in _subtasks) {
+        c.dispose();
+      }
+      _subtasks
+        ..clear()
+        ..addAll(draft.subtasks.map((t) => TextEditingController(text: t)));
     }
   }
 
@@ -39,7 +46,23 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
   void dispose() {
     _title.dispose();
     _desc.dispose();
+    for (final c in _subtasks) {
+      c.dispose();
+    }
     super.dispose();
+  }
+
+  void _addSubtask() {
+    setState(() => _subtasks.add(TextEditingController()));
+  }
+
+  void _removeSubtask(int i) {
+    setState(() => _subtasks.removeAt(i).dispose());
+    _syncSubtasks();
+  }
+
+  void _syncSubtasks() {
+    _draft?.subtasks = [for (final c in _subtasks) c.text];
   }
 
   @override
@@ -139,6 +162,96 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
                       ),
                     ],
                   ),
+                  if (draft.type == 'tree') ...[
+                    const SizedBox(height: 18),
+                    Row(
+                      children: [
+                        _label(tok, 'Subtasks'),
+                        const Spacer(),
+                        GestureDetector(
+                          onTap: _addSubtask,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 11,
+                              vertical: 7,
+                            ),
+                            decoration: BoxDecoration(
+                              color: tok.dark
+                                  ? const Color(0x0DFFFFFF)
+                                  : Colors.white,
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(
+                                color: tok.accent.withValues(alpha: .45),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                MhIcon('plus', size: 12, color: tok.accent),
+                                const SizedBox(width: 5),
+                                Text(
+                                  'Add subtask',
+                                  style: sans(
+                                    11.5,
+                                    weight: 600,
+                                    color: tok.accent,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    if (_subtasks.isEmpty)
+                      Text(
+                        'This task gets a progress bar and holds subtasks. Add the first one here.',
+                        style: sans(11.5, lh: 1.45, color: tok.dim),
+                      )
+                    else
+                      for (var i = 0; i < _subtasks.length; i++) ...[
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _field(
+                                tok,
+                                TextField(
+                                  controller: _subtasks[i],
+                                  onChanged: (_) => _syncSubtasks(),
+                                  style: sans(13, color: tok.text),
+                                  decoration: InputDecoration(
+                                    isDense: true,
+                                    border: InputBorder.none,
+                                    hintText: 'Subtask title',
+                                    hintStyle: sans(13, color: tok.dim),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            GestureDetector(
+                              onTap: () => _removeSubtask(i),
+                              child: Container(
+                                width: 34,
+                                height: 34,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: tok.dark
+                                      ? const Color(0x08FFFFFF)
+                                      : const Color(0x061A121E),
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(color: tok.line),
+                                ),
+                                child: MhIcon('x', size: 13, color: tok.muted),
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (i != _subtasks.length - 1)
+                          const SizedBox(height: 8),
+                      ],
+                  ],
                   const SizedBox(height: 18),
                   _label(tok, 'Priority'),
                   Row(

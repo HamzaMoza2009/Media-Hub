@@ -82,6 +82,10 @@ class ComposeDraft {
   String due = '';
   String priority = 'medium';
   List<Attachment> files = <Attachment>[];
+
+  /// Titles typed into the create sheet's Subtasks section. Only a tree task
+  /// keeps them, and they arrive unowned and To do, like the seed's subtasks.
+  List<String> subtasks = <String>[];
 }
 
 class ShareDraft {
@@ -598,6 +602,20 @@ class AppState extends ChangeNotifier {
     final c = compose;
     if (c == null || c.title.trim().isEmpty) return;
     final id = 't${tasks.length + 30}';
+    final subs = <Subtask>[];
+    if (c.type == 'tree') {
+      for (final title in c.subtasks) {
+        if (title.trim().isEmpty) continue;
+        subs.add(
+          Subtask(
+            id: 's${subs.length + 1}',
+            title: title.trim(),
+            assignee: '',
+            status: 'todo',
+          ),
+        );
+      }
+    }
     tasks.insert(
       0,
       Task(
@@ -612,7 +630,7 @@ class AppState extends ChangeNotifier {
         deadline: fmtDue(c.due),
         due: c.due,
         image: 'assets/img/shoot-bookfair.jpg',
-        subtasks: <Subtask>[],
+        subtasks: subs,
         comments: const [],
         attachments: List<Attachment>.of(c.files),
       ),
