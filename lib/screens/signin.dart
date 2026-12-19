@@ -113,7 +113,7 @@ class SignInScreen extends StatelessWidget {
     );
 
     final card = Padding(
-      padding: EdgeInsets.fromLTRB(0, isDesktop ? 30 : 20, isDesktop ? 22 : 16, 0),
+      padding: EdgeInsets.fromLTRB(0, isDesktop ? 18 : 20, isDesktop ? 22 : 16, 0),
       child: Glass(
         radius: 28,
         blur: 30,
@@ -164,24 +164,24 @@ class SignInScreen extends StatelessWidget {
           ),
         ),
         if (isDesktop)
-          Padding(
-            padding: const EdgeInsets.only(top: 40),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  flex: 105,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(padding: const EdgeInsets.only(left: 22), child: head),
-                      reel,
-                    ],
-                  ),
+          // `.auth-card` is `margin:30px 22px 0 0` from the top of the grid's
+          // second row, and `.auth-head` adds its own 40px inside that row, so
+          // the card starts about 22px above the eyebrow.
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 105,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(padding: const EdgeInsets.only(left: 22, top: 40), child: head),
+                    reel,
+                  ],
                 ),
-                Expanded(flex: 95, child: card),
-              ],
-            ),
+              ),
+              Expanded(flex: 95, child: card),
+            ],
           )
         else ...[
           Padding(
