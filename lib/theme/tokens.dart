@@ -245,7 +245,7 @@ class Tok {
 
   LinearGradient get logoGradient => mhGradient(145, const [Color(0xFFFF5A2E), Color(0xFFC33A12)]);
 
-  LinearGradient get barGradient => mhGradient(90, [accent, const Color(0xFFFF8A5C)]);
+  LinearGradient get barGradient => mhGradient(90, [accent, const Color(0xFFFF3D76)]);
 
   LinearGradient get barOk => mhGradient(90, [const Color(0xFF22B866), ok]);
 

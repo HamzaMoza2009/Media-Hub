@@ -54,9 +54,10 @@ Color _parse(String hex) {
 
 // ---------------------------------------------------------------- pills and tags
 class StatusPill extends StatelessWidget {
-  const StatusPill(this.status, {super.key});
+  const StatusPill(this.status, {super.key, this.labelOverride});
 
   final String status;
+  final String? labelOverride;
 
   @override
   Widget build(BuildContext context) {
@@ -91,15 +92,15 @@ class StatusPill extends StatelessWidget {
         label = 'To do';
     }
     return Container(
-      height: 25,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      decoration: BoxDecoration(color: bg, border: Border.all(color: border), borderRadius: BorderRadius.circular(999)),
+      height: 23,
+      padding: const EdgeInsets.symmetric(horizontal: 9),
+      decoration: BoxDecoration(color: bg, border: Border.all(color: border), borderRadius: BorderRadius.circular(7)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(width: 5, height: 5, decoration: BoxDecoration(color: fg, shape: BoxShape.circle)),
           const SizedBox(width: 5),
-          Text(label, style: sans(10.5, weight: 600, em: .01, color: fg)),
+          Text(labelOverride ?? label, style: sans(12, weight: 600, em: .01, color: fg)),
         ],
       ),
     );
@@ -159,17 +160,18 @@ class OverduePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tok = MhTheme.colors(context);
     return Container(
-      height: 25,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
+      height: 23,
+      padding: const EdgeInsets.symmetric(horizontal: 9),
       decoration: BoxDecoration(
-        color: const Color(0x1AFF5A2E),
-        border: Border.all(color: const Color(0x40FF5A2E)),
-        borderRadius: BorderRadius.circular(999),
+        color: const Color(0x1FE0342F),
+        border: Border.all(color: const Color(0x4DE0342F)),
+        borderRadius: BorderRadius.circular(7),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
-        children: [Text('Overdue', style: sans(12, weight: 600, em: .01, color: const Color(0xFFFF7A5C)))],
+        children: [Text('Overdue', style: sans(12, weight: 600, em: .01, color: tok.dark ? const Color(0xFFFF8A72) : const Color(0xFFC0392B)))],
       ),
     );
   }
@@ -184,17 +186,17 @@ class AccentPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final tok = MhTheme.colors(context);
     return Container(
-      height: 25,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
+      height: 23,
+      padding: const EdgeInsets.symmetric(horizontal: 9),
       decoration: BoxDecoration(
         color: tok.dark ? tok.accentSoft : const Color(0xFFFFECE6),
         border: Border.all(color: tok.dark ? tok.accentLine : const Color(0xFFFFD6C8)),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(7),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(label, style: sans(10.5, weight: 600, em: .01, color: tok.dark ? const Color(0xFFFF8A63) : const Color(0xFFC2410C))),
+          Text(label, style: sans(12, weight: 600, em: .01, color: tok.dark ? const Color(0xFFFF8A63) : const Color(0xFFC2410C))),
         ],
       ),
     );

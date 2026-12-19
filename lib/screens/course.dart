@@ -28,8 +28,10 @@ class CourseScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SizedBox(
-                  height: 158,
-                  child: Stack(
+                  height: isDesktop ? 300 : 158,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(isDesktop ? 20 : 0),
+                    child: Stack(
                     fit: StackFit.expand,
                     children: [
                       Image.asset('assets/img/shoot-concert.jpg', fit: BoxFit.cover, opacity: const AlwaysStoppedAnimation(.9)),
@@ -58,6 +60,7 @@ class CourseScreen extends StatelessWidget {
                         ),
                       ),
                     ],
+                  ),
                   ),
                 ),
                 Padding(

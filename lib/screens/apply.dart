@@ -173,7 +173,7 @@ class ApplyScreen extends StatelessWidget {
                                   ],
                                 ),
                               ),
-                              const StatusPill('done'),
+                              const StatusPill('done', labelOverride: 'Ready'),
                             ],
                           ),
                         ),

@@ -114,22 +114,33 @@ class Sidebar extends StatelessWidget {
             child: Brand(),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
+            padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
             child: GestureDetector(
               onTap: () => state.go('/profile'),
               child: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: Alignment(-0.64, -0.77),
+                    end: Alignment(0.64, 0.77),
+                    colors: [Color(0x29FF5A2E), Color(0x247C4DD6)],
+                  ),
+                  border: Border.all(color: const Color(0x1AFFFFFF)),
+                  borderRadius: BorderRadius.circular(16),
+                ),
                 child: Row(
                   children: [
                     Av(user, size: 'sm'),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 11),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(user.firstName, style: sans(13, weight: 600, lh: 1.2, color: tok.text)),
-                          Text(user.title, style: sans(11.5, color: tok.dim)),
+                          Text(user.firstName, style: sans(13.5, weight: 650, lh: 1.2, color: tok.text)),
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2),
+                            child: Text(user.title, style: sans(11.5, color: tok.muted)),
+                          ),
                         ],
                       ),
                     ),
@@ -141,12 +152,34 @@ class Sidebar extends StatelessWidget {
           ),
           if (user.team.isNotEmpty && Seed.teams.containsKey(user.team))
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+              padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
               child: Row(
                 children: [
-                  Container(width: 6, height: 6, decoration: BoxDecoration(color: tok.accent, shape: BoxShape.circle)),
-                  const SizedBox(width: 8),
-                  Text(Seed.teams[user.team]!.name, style: sans(11.5, weight: 500, color: tok.muted)),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: tok.dark ? const Color(0x24E0336B) : const Color(0x1AC8265A),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 6,
+                          height: 6,
+                          decoration: BoxDecoration(
+                            color: tok.dark ? const Color(0xFFFF7FA5) : const Color(0xFFC8265A),
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          Seed.teams[user.team]!.name,
+                          style: sans(11.5, weight: 600, color: tok.dark ? const Color(0xFFFF7FA5) : const Color(0xFFC8265A)),
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../app.dart';
 import '../theme/tokens.dart';
 import '../widgets/common.dart';
-import '../widgets/icons.dart';
 
 class StatusScreen extends StatelessWidget {
   const StatusScreen({super.key});
@@ -131,18 +130,6 @@ class StatusScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 14),
                       Btn(label: 'Back to the course', icon: 'play', block: true, onTap: () => state.go('/course')),
-                      const SizedBox(height: 10),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          MhIcon('lock', size: 12, color: tok.accent),
-                          const SizedBox(width: 7),
-                          Text(
-                            'Guests see the course and this application only.',
-                            style: sans(13, color: tok.dim),
-                          ),
-                        ],
-                      ),
                     ],
                   ),
                 ),

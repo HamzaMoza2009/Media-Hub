@@ -190,7 +190,7 @@ class _Stats extends StatelessWidget {
     }
 
     final tiles = [
-      tile(value: '$active', label: 'Active tasks', delta: '4 added this week', icon: 'arrowUp', gradient: true),
+      tile(value: '$active', label: 'Active tasks', delta: '4 added this week', icon: 'arrowUp'),
       tile(value: '$overdue', label: 'Overdue', delta: '1 more than last week', icon: 'arrowDown', valueColor: const Color(0xFFFF7A5C), deltaColor: const Color(0xFFFF7A5C)),
       tile(value: '$done', label: 'Done this week', delta: 'on track', icon: 'check', valueColor: tok.ok),
       tile(value: '$requests', label: 'Join requests', delta: '1 waiting 5d', icon: 'clock', deltaColor: tok.muted),

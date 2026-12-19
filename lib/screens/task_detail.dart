@@ -118,16 +118,16 @@ class _TaskDetailBody extends StatelessWidget {
     final team = Seed.teams[task.team]!;
 
     final hero = SizedBox(
-      height: inSheet ? 210 : (isDesktop ? 250 : 250),
+      height: inSheet ? 210 : (isDesktop ? 300 : 186),
       child: Stack(
         fit: StackFit.expand,
         children: [
           ClipRRect(
             borderRadius: BorderRadius.only(
-              bottomLeft: Radius.circular(inSheet ? 20 : 30),
-              bottomRight: Radius.circular(inSheet ? 20 : 30),
-              topLeft: Radius.circular(inSheet ? 20 : 0),
-              topRight: Radius.circular(inSheet ? 20 : 0),
+              bottomLeft: Radius.circular(inSheet ? 20 : (isDesktop ? 20 : 0)),
+              bottomRight: Radius.circular(inSheet ? 20 : (isDesktop ? 20 : 0)),
+              topLeft: Radius.circular(inSheet ? 20 : (isDesktop ? 20 : 0)),
+              topRight: Radius.circular(inSheet ? 20 : (isDesktop ? 20 : 0)),
             ),
             child: Stack(
               fit: StackFit.expand,
