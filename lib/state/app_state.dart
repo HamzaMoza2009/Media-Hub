@@ -219,6 +219,11 @@ class AppState extends ChangeNotifier {
     return Progress(done: done, total: t.subtasks.length);
   }
 
+  /// The real tasks that make up a tree, in order.
+  List<Task> subtasksOf(String parentId) =>
+      tasks.where((t) => t.parentId == parentId).toList()
+        ..sort((a, b) => a.treePos.compareTo(b.treePos));
+
   List<Task> taskScope() {
     final u = user;
     if (u == null) return const [];
@@ -643,6 +648,30 @@ class AppState extends ChangeNotifier {
         attachments: List<Attachment>.of(c.files),
       ),
     );
+    if (c.type == 'tree') {
+      for (var i = 0; i < subs.length; i++) {
+        tasks.add(
+          Task(
+            id: '$id-${subs[i].id}',
+            type: 'normal',
+            team: c.team,
+            title: subs[i].title,
+            desc: c.title.trim(),
+            assignee: null,
+            status: 'todo',
+            priority: c.priority,
+            deadline: fmtDue(c.due),
+            due: c.due,
+            image: null,
+            subtasks: const [],
+            comments: const [],
+            attachments: const [],
+            parentId: id,
+            treePos: i + 1,
+          ),
+        );
+      }
+    }
     final wasTree = c.type == 'tree';
     compose = null;
     taskSheet = null;

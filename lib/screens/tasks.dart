@@ -539,6 +539,15 @@ class _TaskCard extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: sans(15.5, weight: 650, em: -.015, lh: 1.28, color: tok.text),
                               ),
+                              if (task.isSubtask) ...[
+                                const SizedBox(height: 5),
+                                Text(
+                                  '${state.task(task.parentId)?.shortTitle ?? 'Tree task'} · ${task.treePos} of ${state.subtasksOf(task.parentId).length}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: sans(11, weight: 600, color: tok.muted),
+                                ),
+                              ],
                               const SizedBox(height: 7),
                               Row(
                                 children: [

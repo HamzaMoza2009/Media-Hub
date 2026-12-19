@@ -100,6 +100,8 @@ class Task {
     this.leaderNote = '',
     this.memberNote = '',
     this.finalNote = '',
+    this.parentId = '',
+    this.treePos = 0,
   });
 
   final String id;
@@ -134,7 +136,13 @@ class Task {
   String memberNote;
   String finalNote;
 
+  /// Set on a real subtask task: the tree it belongs to, and its position in
+  /// that tree. Empty for a normal task and for the tree itself.
+  final String parentId;
+  final int treePos;
+
   bool get isTree => type == 'tree';
+  bool get isSubtask => parentId.isNotEmpty;
   bool get late => deadline.startsWith('Overdue');
   String get shortTitle => title.split('—').first.trim();
 }

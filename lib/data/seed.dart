@@ -49,7 +49,46 @@ class Seed {
     't10': '00:06',
   };
 
-  static List<Task> tasks() => _tasks();
+  /// The seed tasks, with every tree's subtasks expanded into real tasks of
+  /// their own: they are claimable work in the pool, and each one carries the
+  /// tree it belongs to and its position in it.
+  static List<Task> tasks() {
+    final out = _tasks();
+    for (final p in List<Task>.of(out)) {
+      if (!p.isTree) continue;
+      for (var i = 0; i < p.subtasks.length; i++) {
+        final s = p.subtasks[i];
+        out.add(
+          Task(
+            id: '${p.id}-${s.id}',
+            type: 'normal',
+            team: _teamOf(s.assignee, p.team),
+            title: s.title,
+            desc: p.title,
+            assignee: s.assignee.isEmpty ? null : s.assignee,
+            status: s.status,
+            priority: p.priority,
+            deadline: p.deadline,
+            due: p.due,
+            image: null,
+            subtasks: const [],
+            attachments: const [],
+            comments: const [],
+            parentId: p.id,
+            treePos: i + 1,
+          ),
+        );
+      }
+    }
+    return out;
+  }
+
+  static String _teamOf(String who, String fallback) {
+    for (final p in people) {
+      if (p.id == who && p.team != 'all' && p.team != 'none') return p.team;
+    }
+    return fallback;
+  }
 
   static List<Task> _tasks() => [
         Task(
