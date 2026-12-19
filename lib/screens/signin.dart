@@ -34,15 +34,29 @@ class SignInScreen extends StatelessWidget {
     );
 
     final reel = Padding(
-      padding: const EdgeInsets.fromLTRB(22, 22, 22, 0),
+      padding: EdgeInsets.fromLTRB(22, isDesktop ? 26 : 22, isDesktop ? 30 : 22, 0),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(26),
         child: SizedBox(
-          height: 158,
+          height: isDesktop ? 200 : 158,
           child: Stack(
             fit: StackFit.expand,
             children: [
-              Image.asset('assets/img/shoot-concert.jpg', fit: BoxFit.cover),
+              // The prototype's poster image never paints (its `img.loaded`
+              // class never lands), so what shows is the container's fallback
+              // gradient from screens.css.
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: const Alignment(-0.5, -1),
+                    end: const Alignment(0.5, 1),
+                    colors: tok.dark
+                        ? const [Color(0xFF2A1F2E), Color(0xFF151018), Color(0xFF241A2C)]
+                        : const [Color(0xFFE9DFF0), Color(0xFFF6EEF7), Color(0xFFE6DCF2)],
+                    stops: const [0, .55, 1],
+                  ),
+                ),
+              ),
               Container(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -99,7 +113,7 @@ class SignInScreen extends StatelessWidget {
     );
 
     final card = Padding(
-      padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
+      padding: EdgeInsets.fromLTRB(0, isDesktop ? 30 : 20, isDesktop ? 22 : 16, 0),
       child: Glass(
         radius: 28,
         blur: 30,
@@ -184,11 +198,18 @@ class SignInScreen extends StatelessWidget {
       ],
     );
 
-    return SingleChildScrollView(
-      child: Center(
+    // The prototype's desktop `.auth` is a shrink-to-fit grid: 381.56 + 345.23
+    // = 726.8px wide, centred, and vertically centred in the viewport.
+    return LayoutBuilder(
+      builder: (context, viewport) => SingleChildScrollView(
         child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: isDesktop ? 1100 : 460),
-          child: body,
+          constraints: BoxConstraints(minHeight: isDesktop ? viewport.maxHeight : 0),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: isDesktop ? 727 : 460),
+              child: body,
+            ),
+          ),
         ),
       ),
     );
@@ -201,7 +222,8 @@ class _GradientHeadline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tok = MhTheme.colors(context);
-    final base = display(44, weight: 700, em: -.05, lh: .94, color: tok.text);
+    final desktop = MhTheme.of(context).isDesktop;
+    final base = display(desktop ? 40 : 44, weight: 700, em: -.05, lh: desktop ? 1.0 : .94, color: tok.text);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

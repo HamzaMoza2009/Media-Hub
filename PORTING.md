@@ -114,3 +114,46 @@ has been corrected in the app.
 - Application screen vertical rhythm: the prototype's fields sit lower (TEAM
   label at 196, button at 655) than the app's (197, 605), mostly because the
   sample-work drop is 89px tall in the page against 56px in the app.
+
+## Measured with getComputedStyle (not eyeballed)
+
+The numbers below come from running `getComputedStyle` and
+`getBoundingClientRect` on the live prototype at 1280x720, then reading the
+same positions off the app's screenshots.
+
+- **Sign-in, desktop.** `.auth` is `max-width:1100px` but it is a shrink-to-fit
+  grid inside a centred flex column, so it actually renders 726.8px wide
+  (columns 381.56 / 345.23), centred horizontally *and* vertically
+  (`min-height:100vh; align-content:center`). The app had a 1100px block pinned
+  to the top. Fixed: 727px column, vertically centred, card column with a 22px
+  right margin and no left padding, reel with 26px top and 30px right margins
+  and 200px height.
+- **Sign-in headline.** 40px at line-height 1.0 from 1000px up (44px / .94
+  below it). The app used 44 / .94 everywhere.
+- **Sign-in showreel.** The poster `<img>` never gets its `loaded` class
+  (`overhaul.css:200 img{opacity:0}`), so the visible block is the container's
+  fallback gradient: `linear-gradient(140deg,#2a1f2e,#151018 55%,#241a2c)` in
+  dark, `linear-gradient(140deg,#e9dff0,#f6eef7 55%,#e6dcf2)` in light. The app
+  was painting the photo.
+- **Page heads sit lower in the page.** `.page-head` is `margin:8px 0 18px`
+  with `padding:24px 18px 8px` at desktop (22px / 6px on phones), so the eyebrow
+  starts 32px below the screen's own 8px top padding: y=117 against a 77px
+  topbar. The app's heads start at y≈80. The gap compounds down the screen: on
+  Tasks the prototype's "ALL TEAMS" is 29px under the topbar and its first card
+  starts at 442, the app's are 14px and 383.
+- **Topbar height.** 77px in the page (padding 18px top, 14px bottom) against
+  72px in the app.
+
+## Still open (visual, not yet fixed)
+
+- The 15-40px vertical offset above: each screen's page head needs its own
+  padding rather than one global value, because the page's heads differ
+  (`margin:8px` + `padding:24px` on list screens, `padding:22px` on phones,
+  different again for task detail and chat).
+- Team roster rows are about 9px shorter than the page's, and the coloured left
+  rail on roster rows is missing.
+- Home's hero block is taller in the app.
+- Approvals: avatar-to-name 12px in the app against 19px in the page, name-to-meta
+  21 against 37.
+- Tasks at phone width: team-filter chips a few px too wide, so "Photography"
+  wraps.
