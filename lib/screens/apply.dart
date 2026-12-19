@@ -169,7 +169,13 @@ class ApplyScreen extends StatelessWidget {
                                   children: [
                                     Text('2 files attached', style: sans(12, weight: 600, color: tok.text)),
                                     const SizedBox(height: 2),
-                                    Text('poster-draft.png · matchday-carousel.jpg', style: sans(10.5, color: tok.dim)),
+                                    // The page's global .m rule puts 14px of padding on
+                                    // the filename line, which is what makes the drop
+                                    // 89px tall rather than 56px.
+                                    Padding(
+                                      padding: const EdgeInsets.all(14),
+                                      child: Text('poster-draft.png · matchday-carousel.jpg', style: sans(10.5, color: tok.dim)),
+                                    ),
                                   ],
                                 ),
                               ),
