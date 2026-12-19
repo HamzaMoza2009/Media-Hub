@@ -120,7 +120,7 @@ python3 tool/patch_android_manifest.py   # Android only, after flutter create
 flutter run -d windows                   # or: flutter run -d <android device>
 ```
 
-Requires Flutter 3.24 or newer. The APK and the Windows zip on the Releases page
+Requires Flutter 3.38 or newer (Dart 3.10), the version the workflow uses. The APK and the Windows zip on the Releases page
 need nothing installed.
 
 ## The web prototype
