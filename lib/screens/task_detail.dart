@@ -301,7 +301,7 @@ class _TaskDetailBody extends StatelessWidget {
             onTap: () => state.moveForward(task.id),
           ),
         ],
-        if (task.assignee == null)
+        if (task.assignee == null && !task.isTree)
           Btn(
             label: 'Claim this task',
             icon: 'plus',

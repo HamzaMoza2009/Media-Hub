@@ -579,7 +579,7 @@ class _TaskCard extends StatelessWidget {
                       children: [
                         Expanded(child: _Counts(task)),
                         const SizedBox(width: 8),
-                        if (pool)
+                        if (pool && !task.isTree)
                           Btn(
                             label: 'Claim',
                             icon: 'plus',

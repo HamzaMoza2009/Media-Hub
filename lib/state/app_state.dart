@@ -210,13 +210,40 @@ class AppState extends ChangeNotifier {
     return null;
   }
 
+  /// A tree's progress comes from its real subtask tasks, and the tree's own
+  /// status follows them: it is never set by hand.
   Progress? progressOf(Task t) {
-    if (!t.isTree || t.subtasks.isEmpty) {
-      if (!t.isTree) return null;
-      return const Progress(done: 0, total: 0);
+    if (!t.isTree) return null;
+    final kids = subtasksOf(t.id);
+    if (kids.isNotEmpty) {
+      final done = kids.where((k) => k.status == 'done').length;
+      return Progress(done: done, total: kids.length);
     }
+    if (t.subtasks.isEmpty) return const Progress(done: 0, total: 0);
     final done = t.subtasks.where((s) => s.status == 'done').length;
     return Progress(done: done, total: t.subtasks.length);
+  }
+
+  /// Mirror a subtask task back onto its tree: the tree keeps the status list
+  /// the detail screen draws, and the tree's own status and progress are
+  /// derived from the subtasks rather than edited.
+  void _syncTree(Task child) {
+    if (!child.isSubtask) return;
+    final p = task(child.parentId);
+    if (p == null) return;
+    if (child.treePos >= 1 && child.treePos <= p.subtasks.length) {
+      p.subtasks[child.treePos - 1].status = child.status;
+      p.subtasks[child.treePos - 1].assignee = child.assignee ?? '';
+    }
+    final kids = subtasksOf(p.id);
+    if (kids.isEmpty) return;
+    if (kids.every((k) => k.status == 'done')) {
+      p.status = 'done';
+    } else if (kids.any((k) => k.status == 'review')) {
+      p.status = 'review';
+    } else {
+      p.status = 'progress';
+    }
   }
 
   /// The real tasks that make up a tree, in order.
@@ -439,8 +466,13 @@ class AppState extends ChangeNotifier {
     final t = task(id);
     final u = user;
     if (t == null || u == null || t.assignee != null) return;
+    if (t.isTree) {
+      toast('A tree task is not claimed — pick up one of its subtasks');
+      return;
+    }
     t.assignee = u.id;
     if (t.status == 'todo') t.status = 'progress';
+    _syncTree(t);
     toast('Claimed — ${t.shortTitle} is yours');
     notifyListeners();
   }
@@ -458,6 +490,7 @@ class AppState extends ChangeNotifier {
       t.status = 'todo';
     }
     t.assignee = null;
+    _syncTree(t);
     toast('Released to the open pool');
     go('/tasks');
   }
@@ -736,6 +769,7 @@ class AppState extends ChangeNotifier {
     t.status = 'review';
     t.leaderStatus = 'pending';
     t.submitted = nowLabel();
+    _syncTree(t);
     toast(
       'Sent to ${leaderOf(t).firstName == 'Unassigned' ? 'the team leader' : leaderOf(t).firstName} for review',
     );
