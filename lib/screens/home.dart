@@ -428,7 +428,14 @@ class _Mosaic extends StatelessWidget {
     // "a a b b" / "a a c d" and the deadline strip hidden (m-e display:none);
     // desktop adds the full-width strip as a third 84px row.
     final rowHeights = isDesktop ? [104.0, 104.0, 84.0] : [110.0, 110.0];
-    final cols = isDesktop ? 6 : 4;
+    // The prototype switches grid shape on the window width: four columns with
+    // half-width lead tiles on phones and from 1180px up (overhaul.css), six
+    // columns with three-column lead tiles between 1000 and 1179 (screens.css).
+    final viewportWidth = MediaQuery.sizeOf(context).width;
+    final fourCol = !isDesktop || viewportWidth >= 1180;
+    final cols = fourCol ? 4 : 6;
+    final spanLead = fourCol ? 2 : 3;
+    final spanToday = fourCol ? 1 : 2;
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
@@ -442,7 +449,7 @@ class _Mosaic extends StatelessWidget {
               Positioned(
                 left: 0,
                 top: 0,
-                width: isDesktop ? col * 3 + gap * 2 : col * 2 + gap,
+                width: col * spanLead + gap * (spanLead - 1),
                 height: rowHeights[0] * 2 + gap,
                 child: _Tile(
                   gradient: tok.mosaicA,
@@ -499,9 +506,9 @@ class _Mosaic extends StatelessWidget {
                 ),
               ),
               Positioned(
-                left: isDesktop ? x(3) : x(2),
+                left: x(spanLead),
                 top: 0,
-                width: isDesktop ? col * 3 + gap * 2 : col * 2 + gap,
+                width: col * spanLead + gap * (spanLead - 1),
                 height: rowHeights[0],
                 child: _Tile(
                   gradient: tok.mosaicB,
@@ -539,7 +546,7 @@ class _Mosaic extends StatelessWidget {
                 ),
               ),
               Positioned(
-                left: x(isDesktop ? 3 : 2),
+                left: x(spanLead),
                 top: rowHeights[0] + gap,
                 width: col,
                 height: rowHeights[1],
@@ -559,9 +566,9 @@ class _Mosaic extends StatelessWidget {
                 ),
               ),
               Positioned(
-                left: x(isDesktop ? 4 : 3),
+                left: x(spanLead + 1),
                 top: rowHeights[0] + gap,
-                width: isDesktop ? col * 2 + gap : col,
+                width: col * spanToday + gap * (spanToday - 1),
                 height: rowHeights[1],
                 child: _Tile(
                   gradient: tok.mosaicD,
