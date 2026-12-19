@@ -654,13 +654,16 @@ class _Choice extends StatelessWidget {
       child: Container(
         height: 34,
         padding: const EdgeInsets.symmetric(horizontal: 13),
-        alignment: Alignment.center,
         decoration: BoxDecoration(
           color: on ? (tok.dark ? tok.text : const Color(0xFF17131A)) : (tok.dark ? Colors.transparent : Colors.white),
           borderRadius: BorderRadius.circular(999),
           border: Border.all(color: on ? (tok.dark ? tok.text : const Color(0xFF17131A)) : tok.line),
         ),
-        child: Text(label, style: sans(12, weight: 600, color: on ? tok.bg : tok.muted)),
+        child: Center(
+          widthFactor: 1,
+          heightFactor: 1,
+          child: Text(label, style: sans(12, weight: 600, color: on ? tok.bg : tok.muted)),
+        ),
       ),
     );
   }
