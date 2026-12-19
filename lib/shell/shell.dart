@@ -267,9 +267,11 @@ class TopBar extends StatelessWidget {
     final caps = state.capsFor;
     final path = state.route;
     Widget? action;
-    if (path == '/tasks' && caps.createTask) {
+    // Below the desktop breakpoint the page carries its own full-width action,
+    // so the topbar keeps one primary action per screen instead of repeating it.
+    if (isDesktop && path == '/tasks' && caps.createTask) {
       action = Btn(label: 'New task', icon: 'plus', small: true, kind: BtnKind.primary, onTap: state.openCompose);
-    } else if (path == '/library' && (caps.manageLibrary || caps.createTask)) {
+    } else if (isDesktop && path == '/library' && (caps.manageLibrary || caps.createTask)) {
       action = Btn(label: 'Upload', icon: 'upload', small: true, onTap: () => state.toast('Upload is disabled in the prototype'));
     }
     return ClipRect(
