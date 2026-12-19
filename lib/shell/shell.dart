@@ -283,9 +283,16 @@ class TopBar extends StatelessWidget {
           ),
           child: Row(
             children: [
-              if (!isDesktop) const Brand(),
-              if (isDesktop)
-                Text(state.pageTitle(path), style: display(13, weight: 600, em: .02, color: tok.muted)),
+              if (!isDesktop && MediaQuery.sizeOf(context).width >= 700) const Brand(),
+              Text(
+                state.pageTitle(path),
+                style: sans(
+                  MediaQuery.sizeOf(context).width < 700 ? 17 : 15,
+                  weight: 650,
+                  em: -.01,
+                  color: tok.text,
+                ),
+              ),
               const Spacer(),
               if (action != null) ...[action, const SizedBox(width: 8)],
               GestureDetector(
