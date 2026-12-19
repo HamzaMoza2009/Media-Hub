@@ -1,0 +1,48 @@
+name: Web preview
+
+# Publishes the same Dart code as a web build, so the port can be compared with
+# the prototype in a browser. It is a review aid; the Android and Windows builds
+# in build.yml are the deliverables.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate the platform folders
+        run: flutter create --platforms=android,windows,web --project-name media_hub --org com.mediahub .
+      - name: Drop the generated sample test
+        run: rm -rf test
+      - run: flutter pub get
+      - run: flutter build web --release --base-href /Media-Hub/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
