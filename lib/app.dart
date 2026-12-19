@@ -89,24 +89,30 @@ class _Root extends StatelessWidget {
     final tok = MhTheme.colors(context);
     final user = state.user;
     if (user == null) {
-      return Container(
-        decoration: tok.ground(),
-        child: Stack(
-          children: [
-            const Positioned.fill(child: SignInScreen()),
-            const _ToastLayer(),
-          ],
+      return Material(
+        color: tok.bg,
+        child: Container(
+          decoration: tok.ground(),
+          child: Stack(
+            children: [
+              const Positioned.fill(child: SignInScreen()),
+              const _ToastLayer(),
+            ],
+          ),
         ),
       );
     }
-    return Container(
-      decoration: tok.ground(),
-      child: Stack(
-        children: [
-          Positioned.fill(child: Shell(isDesktop: isDesktop, child: _screenFor(context, state))),
-          const Positioned.fill(child: OverlayHost()),
-          const _ToastLayer(),
-        ],
+    return Material(
+      color: tok.bg,
+      child: Container(
+        decoration: tok.ground(),
+        child: Stack(
+          children: [
+            Positioned.fill(child: Shell(isDesktop: isDesktop, child: _screenFor(context, state))),
+            const Positioned.fill(child: OverlayHost()),
+            const _ToastLayer(),
+          ],
+        ),
       ),
     );
   }

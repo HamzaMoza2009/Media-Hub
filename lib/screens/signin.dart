@@ -21,7 +21,7 @@ class SignInScreen extends StatelessWidget {
       children: [
         const Kicker('School media team'),
         const SizedBox(height: 14),
-        _GradientHeadline(),
+        const _GradientHeadline(),
         const SizedBox(height: 14),
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 300),
@@ -196,15 +196,25 @@ class SignInScreen extends StatelessWidget {
 }
 
 class _GradientHeadline extends StatelessWidget {
+  const _GradientHeadline();
+
   @override
   Widget build(BuildContext context) {
     final tok = MhTheme.colors(context);
     final base = display(44, weight: 700, em: -.05, lh: .94, color: tok.text);
-    return ShaderMask(
-      shaderCallback: (bounds) => tok.grad(120, const [Color(0xFFFF7A3D), Color(0xFFFF3D76), Color(0xFFA855F7)], const [0, .48, 1])
-          .createShader(bounds),
-      blendMode: BlendMode.srcIn,
-      child: Text('media team', style: base),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Where the', style: base),
+        ShaderMask(
+          shaderCallback: (bounds) => tok
+              .grad(120, const [Color(0xFFFF7A3D), Color(0xFFFF3D76), Color(0xFFA855F7)], const [0, .48, 1])
+              .createShader(bounds),
+          blendMode: BlendMode.srcIn,
+          child: Text('media team', style: base),
+        ),
+        Text('ships.', style: base),
+      ],
     );
   }
 }
