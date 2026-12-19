@@ -4,8 +4,8 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
 import 'prototype_server.dart';
 
-/// The prototype's own background colour, so the window never flashes white.
-const Color _background = Color(0xFF08080B);
+/// The prototype's dark background, so the window never flashes white.
+const Color _darkBackground = Color(0xFF08080B);
 
 void runMediaHub() {
   runApp(const MediaHubApp());
@@ -21,7 +21,7 @@ class MediaHubApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         brightness: Brightness.dark,
-        scaffoldBackgroundColor: _background,
+        scaffoldBackgroundColor: _darkBackground,
         useMaterial3: false,
       ),
       home: const PrototypeScreen(),
@@ -44,6 +44,33 @@ class _PrototypeScreenState extends State<PrototypeScreen> {
   PrototypeServer? _server;
   String? _error;
 
+  /// The prototype's own page colour, read from the page so the status bar and
+  /// navigation bar areas match whichever theme is showing.
+  Color _pageColor = _darkBackground;
+
+  /// Reports the page background and re-reports it whenever the theme changes.
+  /// The prototype switches theme by rewriting `data-theme` on `<html>`.
+  static const String _watchTheme = '''
+(function () {
+  function report() {
+    try {
+      var bg = getComputedStyle(document.body).backgroundColor;
+      if (window.flutter_inappwebview && bg) {
+        window.flutter_inappwebview.callHandler('pageColor', bg);
+      }
+    } catch (e) {}
+  }
+  report();
+  if (!window.__mhThemeWatch) {
+    window.__mhThemeWatch = new MutationObserver(report);
+    window.__mhThemeWatch.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme']
+    });
+  }
+})();
+''';
+
   @override
   void initState() {
     super.initState();
@@ -64,6 +91,24 @@ class _PrototypeScreenState extends State<PrototypeScreen> {
     }
   }
 
+  /// `rgb(r, g, b)` or `rgba(r, g, b, a)` from the page to a Flutter colour.
+  void _readPageColor(Object? value) {
+    if (value is! String) return;
+    final match = RegExp(r'rgba?\(([^)]+)\)').firstMatch(value);
+    if (match == null) return;
+    final parts = match.group(1)!.split(',').map((p) => p.trim()).toList();
+    if (parts.length < 3) return;
+    final channels = <int>[];
+    for (final part in parts.take(3)) {
+      final number = double.tryParse(part);
+      if (number == null) return;
+      channels.add(number.round().clamp(0, 255));
+    }
+    final color = Color.fromARGB(255, channels[0], channels[1], channels[2]);
+    if (color == _pageColor || !mounted) return;
+    setState(() => _pageColor = color);
+  }
+
   @override
   Widget build(BuildContext context) {
     final server = _server;
@@ -75,7 +120,11 @@ class _PrototypeScreenState extends State<PrototypeScreen> {
             child: Text(
               'Media Hub could not start.\n\n$_error',
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Color(0xFF9393A1), fontSize: 13, height: 1.5),
+              style: const TextStyle(
+                color: Color(0xFF9393A1),
+                fontSize: 13,
+                height: 1.5,
+              ),
             ),
           ),
         ),
@@ -85,16 +134,31 @@ class _PrototypeScreenState extends State<PrototypeScreen> {
       return const Scaffold(body: SizedBox.shrink());
     }
     return Scaffold(
-      body: InAppWebView(
-        initialUrlRequest: URLRequest(url: WebUri(server.entryUrl)),
-        initialSettings: InAppWebViewSettings(
-          javaScriptEnabled: true,
-          domStorageEnabled: true,
-          databaseEnabled: true,
-          transparentBackground: false,
-          supportZoom: false,
-          disableContextMenu: true,
-          isInspectable: kDebugMode,
+      backgroundColor: _pageColor,
+      body: SafeArea(
+        child: InAppWebView(
+          initialUrlRequest: URLRequest(url: WebUri(server.entryUrl)),
+          initialSettings: InAppWebViewSettings(
+            javaScriptEnabled: true,
+            domStorageEnabled: true,
+            databaseEnabled: true,
+            transparentBackground: false,
+            supportZoom: false,
+            disableContextMenu: true,
+            isInspectable: kDebugMode,
+          ),
+          onWebViewCreated: (controller) {
+            controller.addJavaScriptHandler(
+              handlerName: 'pageColor',
+              callback: (args) {
+                if (args.isNotEmpty) _readPageColor(args.first);
+                return null;
+              },
+            );
+          },
+          onLoadStop: (controller, url) {
+            controller.evaluateJavascript(source: _watchTheme);
+          },
         ),
       ),
     );
