@@ -266,7 +266,15 @@ class _TaskDetailBody extends StatelessWidget {
       ),
     );
 
-    final actions = Row(
+    // The member's only move: their own task, while it is still To do.
+    final canStart = task.assignee == user.id && task.status == 'todo';
+    // The leader gets the same two moves the swipe gives them, as buttons,
+    // because there is no swipe on desktop.
+    final isTeamLead = user.role == 'lead' && task.team == user.team;
+    final actions = Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         if (task.status == 'done')
           Btn(
@@ -277,7 +285,26 @@ class _TaskDetailBody extends StatelessWidget {
           )
         else
           Btn(label: 'Deliver files', icon: 'upload', onTap: () {}),
-        const SizedBox(width: 8),
+        if (canStart)
+          Btn(
+            label: 'Start',
+            icon: 'play',
+            kind: BtnKind.primary,
+            onTap: () => state.startTask(task.id),
+          ),
+        if (isTeamLead) ...[
+          Btn(
+            label: 'Move back',
+            icon: 'arrowLeft',
+            onTap: () => state.moveBack(task.id),
+          ),
+          Btn(
+            label: 'Move forward',
+            icon: 'arrowRight',
+            kind: BtnKind.primary,
+            onTap: () => state.moveForward(task.id),
+          ),
+        ],
         if (task.assignee == null)
           Btn(
             label: 'Claim this task',
@@ -285,7 +312,9 @@ class _TaskDetailBody extends StatelessWidget {
             kind: BtnKind.primary,
             onTap: () => state.claimTask(task.id),
           )
-        else if (task.assignee == user.id || user.role == 'admin')
+        else if (task.assignee == user.id ||
+            user.role == 'admin' ||
+            isTeamLead)
           Btn(
             label: 'Release to pool',
             icon: 'arrowLeft',

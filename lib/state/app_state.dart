@@ -432,7 +432,14 @@ class AppState extends ChangeNotifier {
     final t = task(id);
     final u = user;
     if (t == null || u == null) return;
-    if (t.assignee != u.id && u.role != 'admin') return;
+    if (t.assignee != u.id && u.role != 'admin' && !isLead) return;
+    // Unassigning work that sits in the review pipeline clears the gate, so it
+    // does not stay in the leader's or Miss Maha's queue with nobody on it.
+    if (t.leaderStatus != 'none' || t.finalStatus != 'none') {
+      t.leaderStatus = 'none';
+      t.finalStatus = 'none';
+      t.status = 'todo';
+    }
     t.assignee = null;
     toast('Released to the open pool');
     go('/tasks');
@@ -473,27 +480,53 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void cycleStatus(String id, int dir) {
+  /// Moving work back and forward is the team leader's gate, not a blind
+  /// status cycle: nobody else can move a task between lanes.
+  bool get isLead => user?.role == 'lead';
+
+  /// Forward is the leader's approval. It takes the task through review and
+  /// lands it in Miss Maha's final approval queue, the same path the leader
+  /// strip uses.
+  void moveForward(String id) {
     final t = task(id);
-    if (t == null) return;
-    const order = ['todo', 'progress', 'review', 'done'];
-    final i = order.indexOf(t.status);
-    t.status = order[(i + dir + 4) % 4];
-    if (t.status == 'review') {
-      if (t.leaderStatus == 'revision') t.versions++;
-      t.leaderStatus = 'pending';
-      t.submitted = nowLabel();
+    if (t == null || !isLead) return;
+    if (t.assignee == null) {
+      toast('Nobody owns this task yet');
+      return;
     }
-    const label = {
-      'todo': 'To do',
-      'progress': 'In progress',
-      'review': 'In review',
-      'done': 'Done',
-    };
-    final title = t.title.length > 24
-        ? '${t.title.substring(0, 24)}…'
-        : t.title;
-    toast('$title → ${label[t.status]}');
+    if (t.status == 'done' ||
+        t.finalStatus == 'awaiting' ||
+        t.finalStatus == 'approved') {
+      toast('${t.shortTitle} is already with Miss Maha');
+      return;
+    }
+    leaderDecide(id, true);
+  }
+
+  /// Back returns the task to the member, and the note is required: it opens
+  /// the same revision sheet the leader strip uses.
+  void moveBack(String id) {
+    final t = task(id);
+    if (t == null || !isLead) return;
+    if (t.status == 'done') {
+      toast('Done work cannot go back');
+      return;
+    }
+    if (t.assignee == null) {
+      toast('Nobody owns this task yet');
+      return;
+    }
+    openRevisionNote(id);
+  }
+
+  /// The member's only move: their own task, from To do to In progress.
+  void startTask(String id) {
+    final t = task(id);
+    final u = user;
+    if (t == null || u == null) return;
+    if (t.assignee != u.id || t.status != 'todo') return;
+    t.status = 'progress';
+    toast('${t.shortTitle} started — now in progress');
     notifyListeners();
   }
 
@@ -686,11 +719,13 @@ class AppState extends ChangeNotifier {
       if (note.trim().isNotEmpty) t.finalNote = note.trim();
       toast('Final approval given — ${t.shortTitle} is done');
     } else {
+      // Back goes to the team leader, not the member and not the pool: the
+      // leader either sends it on with this note or unassigns it.
       t.finalStatus = 'revision';
-      t.leaderStatus = 'revision';
-      t.status = 'progress';
+      t.leaderStatus = 'pending';
+      t.status = 'review';
       t.finalNote = note.trim();
-      toast('Revision requested — back to the team leader');
+      toast('Revision requested — back with the team leader');
     }
     notifyListeners();
   }

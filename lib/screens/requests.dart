@@ -564,7 +564,7 @@ class _ReviewCardState extends State<_ReviewCard> {
             const SizedBox(height: 10),
             Text(
               revision
-                  ? 'Back with ${leader.firstName} and ${member.firstName}. It returns here once the leader approves it again.'
+                  ? 'Back with ${leader.firstName}, the team leader. They either send it to ${member.firstName} with your note or release it to the pool. It returns here once they approve it again.'
                   : 'Approved and marked done. It stays in the archive below the task list.',
               style: sans(11, lh: 1.5, color: tok.dim),
             ),

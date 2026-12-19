@@ -107,7 +107,7 @@ class TasksScreen extends StatelessWidget {
           const SizedBox(height: 16),
           const _LeaderStrip(),
         ],
-        if (list.isNotEmpty) ...[
+        if (list.isNotEmpty && user.role == 'lead') ...[
           const SizedBox(height: 12),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -314,6 +314,14 @@ class _SwipeWrapState extends State<_SwipeWrap> {
   Widget build(BuildContext context) {
     final tok = MhTheme.colors(context);
     final state = AppStateScope.of(context);
+    // Only the team leader moves work with the swipe. A member starts their own
+    // task from the detail, and nobody else can move a task at all.
+    if (state.user?.role != 'lead') {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: _TaskCard(task: widget.task),
+      );
+    }
     final opacity = 1 - (_dx.abs() / 620).clamp(0.0, .22);
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -396,7 +404,13 @@ class _SwipeWrapState extends State<_SwipeWrap> {
                       _dragging = false;
                       _dx = 0;
                     });
-                    if (dx.abs() > 70) state.cycleStatus(widget.task.id, dx < 0 ? 1 : -1);
+                    if (dx.abs() > 70) {
+                      if (dx < 0) {
+                        state.moveForward(widget.task.id);
+                      } else {
+                        state.moveBack(widget.task.id);
+                      }
+                    }
                   },
                   child: _TaskCard(task: widget.task),
                 ),
