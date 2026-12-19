@@ -145,9 +145,11 @@ class TeamTag extends StatelessWidget {
     return Container(
       height: 21,
       padding: const EdgeInsets.symmetric(horizontal: 8),
-      alignment: Alignment.center,
       decoration: BoxDecoration(color: bg, border: Border.all(color: border), borderRadius: BorderRadius.circular(6)),
-      child: Text(text.toUpperCase(), style: sans(12, weight: 600, em: .05, color: fg)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [Text(text.toUpperCase(), style: sans(12, weight: 600, em: .05, color: fg))],
+      ),
     );
   }
 }
@@ -160,13 +162,15 @@ class OverduePill extends StatelessWidget {
     return Container(
       height: 25,
       padding: const EdgeInsets.symmetric(horizontal: 10),
-      alignment: Alignment.center,
       decoration: BoxDecoration(
         color: const Color(0x1AFF5A2E),
         border: Border.all(color: const Color(0x40FF5A2E)),
         borderRadius: BorderRadius.circular(999),
       ),
-      child: Text('Overdue', style: sans(10.5, weight: 600, em: .01, color: const Color(0xFFFF7A5C))),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [Text('Overdue', style: sans(10.5, weight: 600, em: .01, color: const Color(0xFFFF7A5C)))],
+      ),
     );
   }
 }
@@ -182,13 +186,17 @@ class AccentPill extends StatelessWidget {
     return Container(
       height: 25,
       padding: const EdgeInsets.symmetric(horizontal: 10),
-      alignment: Alignment.center,
       decoration: BoxDecoration(
         color: tok.dark ? tok.accentSoft : const Color(0xFFFFECE6),
         border: Border.all(color: tok.dark ? tok.accentLine : const Color(0xFFFFD6C8)),
         borderRadius: BorderRadius.circular(999),
       ),
-      child: Text(label, style: sans(10.5, weight: 600, em: .01, color: tok.dark ? const Color(0xFFFF8A63) : const Color(0xFFC2410C))),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(label, style: sans(10.5, weight: 600, em: .01, color: tok.dark ? const Color(0xFFFF8A63) : const Color(0xFFC2410C))),
+        ],
+      ),
     );
   }
 }
