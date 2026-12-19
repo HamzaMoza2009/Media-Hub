@@ -116,7 +116,7 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
                   const SizedBox(height: 18),
                   _label(tok, 'Task type'),
                   Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
                         child: _TypeCard(
@@ -423,10 +423,10 @@ class _TypeCard extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: selected
-              ? tok.accent.withValues(alpha: tok.dark ? .1 : .05)
-              : (tok.dark ? const Color(0x06FFFFFF) : const Color(0x051A121E)),
+              ? tok.accent.withValues(alpha: tok.dark ? .16 : .06)
+              : (tok.dark ? const Color(0x0EFFFFFF) : Colors.white),
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: selected ? tok.accent.withValues(alpha: .55) : tok.line),
+          border: Border.all(color: selected ? tok.accent.withValues(alpha: .6) : tok.line2),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
