@@ -1,3 +1,5 @@
+<img src="icons/readme-icon.png" width="88" align="left" alt="Media Hub icon" hspace="16" vspace="4">
+
 # Media Hub
 
 Media Hub is the school media team's workspace: tasks, footage, the shared asset

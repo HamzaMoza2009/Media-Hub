@@ -35,6 +35,15 @@ jobs:
       - name: Drop the generated sample test
         run: rm -rf test
 
+      # flutter create writes its own launcher icons; the real mark is kept in
+      # icons/ so it survives regeneration. The adaptive (anydpi-v26) variant is
+      # removed on purpose: the artwork carries its own rounded corners and an
+      # adaptive mask would crop the clapperboard and the pen.
+      - name: Apply the app icon
+        run: |
+          cp -r icons/android/res/. android/app/src/main/res/
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+
       - name: Install packages
         run: flutter pub get
 
@@ -64,6 +73,15 @@ jobs:
 
       - name: Generate the platform folders
         run: flutter create --platforms=android,windows --project-name media_hub --org com.mediahub .
+
+      # The exe and its shortcut take their icon from
+      # windows/runner/resources/app_icon.ico, which flutter create fills with
+      # the Flutter mark.
+      - name: Apply the app icon
+        run: |
+          Copy-Item -Path icons/android/res/* -Destination android/app/src/main/res/ -Recurse -Force
+          Remove-Item -Recurse -Force android/app/src/main/res/mipmap-anydpi-v26 -ErrorAction SilentlyContinue
+          Copy-Item -Path icons/windows/app_icon.ico -Destination windows/runner/resources/app_icon.ico -Force
 
       - name: Install packages
         run: flutter pub get
