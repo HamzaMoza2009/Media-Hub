@@ -424,13 +424,16 @@ class _Mosaic extends StatelessWidget {
     final tok = MhTheme.colors(context);
     final isDesktop = MhTheme.of(context).isDesktop;
     const gap = 10.0;
-    final rowHeights = isDesktop ? [104.0, 104.0, 84.0] : [110.0, 110.0, 44.0];
+    // screens.css / overhaul.css / fixes.css: phones get two 110px rows with
+    // "a a b b" / "a a c d" and the deadline strip hidden (m-e display:none);
+    // desktop adds the full-width strip as a third 84px row.
+    final rowHeights = isDesktop ? [104.0, 104.0, 84.0] : [110.0, 110.0];
     final cols = isDesktop ? 6 : 4;
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
         final col = (width - gap * (cols - 1)) / cols;
-        final totalHeight = rowHeights[0] + rowHeights[1] + rowHeights[2] + gap * 2;
+        final totalHeight = rowHeights.reduce((a, b) => a + b) + gap * (rowHeights.length - 1);
         double x(int c) => c * (col + gap);
         return SizedBox(
           height: totalHeight,
@@ -558,7 +561,7 @@ class _Mosaic extends StatelessWidget {
               Positioned(
                 left: x(isDesktop ? 4 : 3),
                 top: rowHeights[0] + gap,
-                width: col,
+                width: isDesktop ? col * 2 + gap : col,
                 height: rowHeights[1],
                 child: _Tile(
                   gradient: tok.mosaicD,
@@ -572,50 +575,6 @@ class _Mosaic extends StatelessWidget {
                       const SizedBox(height: 8),
                       Text('TODAY', style: sans(8.5, weight: 700, em: .13, color: const Color(0xD9FFFFFF))),
                     ],
-                  ),
-                ),
-              ),
-              Positioned(
-                left: isDesktop ? x(5) : 0,
-                top: rowHeights[0] + gap,
-                width: isDesktop ? col : width,
-                height: isDesktop ? rowHeights[1] : rowHeights[2],
-                child: GestureDetector(
-                  onTap: onOpenNext,
-                  child: _Tile(
-                    color: tok.mosaicE,
-                    border: tok.mosaicCBorder,
-                    foreground: tok.text,
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                    child: isDesktop
-                        ? Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text('NEXT DEADLINE', style: sans(8.5, weight: 700, em: .13, color: tok.muted)),
-                              const SizedBox(height: 6),
-                              Text(
-                                next == null ? 'Nothing scheduled' : '${next!.shortTitle} · ${next!.deadline}',
-                                maxLines: 2,
-                                style: sans(10.5, weight: 600, color: tok.text),
-                              ),
-                            ],
-                          )
-                        : Row(
-                            children: [
-                              Expanded(
-                                child: Text('Next deadline', style: sans(8.5, weight: 700, em: .13, color: tok.muted)),
-                              ),
-                              Flexible(
-                                flex: 3,
-                                child: Text(
-                                  next == null ? 'Nothing scheduled' : '${next!.shortTitle} · ${next!.deadline}',
-                                  textAlign: TextAlign.right,
-                                  style: sans(12, weight: 600, color: tok.text),
-                                ),
-                              ),
-                            ],
-                          ),
                   ),
                 ),
               ),
