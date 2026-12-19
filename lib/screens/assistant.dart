@@ -63,7 +63,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Kicker('Assistant'),
+                const Kicker('Assistant', eyebrow: true),
                 const SizedBox(height: 6),
                 Text('Ask Media Hub', style: display(28, weight: 700, em: -.02, lh: 1.02, color: tok.text)),
               ],

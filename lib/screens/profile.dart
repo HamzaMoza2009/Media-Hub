@@ -58,9 +58,9 @@ class ProfileScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Kicker('Account'),
+                          const Kicker('Account', eyebrow: true),
                           const SizedBox(height: 6),
-                          Text('Profile', style: display(34, weight: 700, em: -.035, lh: 1.02, color: tok.text)),
+                          Text('Profile', style: display(40, weight: 700, em: -.035, lh: 1.02, color: tok.text)),
                         ],
                       ),
                     ),

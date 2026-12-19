@@ -29,9 +29,9 @@ class TeamScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Kicker(user.role == 'admin' ? 'Program' : 'My team'),
+                  Kicker(user.role == 'admin' ? 'Program' : 'My team', eyebrow: true),
                   const SizedBox(height: 6),
-                  Text('The team', style: display(34, weight: 700, em: -.035, lh: 1.02, color: tok.text)),
+                  Text('The team', style: display(40, weight: 700, em: -.035, lh: 1.02, color: tok.text)),
                   const SizedBox(height: 7),
                   Text(
                     caps.teamScope == 'all'
@@ -155,7 +155,7 @@ class _TeamBlock extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(lead.name, style: display(14.5, weight: 600, em: -.01, color: tok.text)),
+                        Text(lead.name, style: sans(14.5, weight: 600, em: -.01, color: tok.text)),
                         const SizedBox(height: 2),
                         Text(lead.title, style: sans(10.5, em: .03, color: tok.dim)),
                       ],

@@ -359,14 +359,20 @@ class IconBtn extends StatelessWidget {
 
 // ---------------------------------------------------------------- text bits
 class Kicker extends StatelessWidget {
-  const Kicker(this.text, {super.key, this.color});
+  const Kicker(this.text, {super.key, this.color, this.eyebrow = false});
 
   final String text;
   final Color? color;
 
+  /// The prototype's `.eyebrow` variant, used on the team and profile heads.
+  final bool eyebrow;
+
   @override
   Widget build(BuildContext context) {
     final tok = MhTheme.colors(context);
+    if (eyebrow) {
+      return Text(text.toUpperCase(), style: sans(9.5, weight: 600, em: .14, color: color ?? tok.muted));
+    }
     return Text(text.toUpperCase(), style: sans(10.5, weight: 700, em: .14, color: color ?? tok.muted));
   }
 }
