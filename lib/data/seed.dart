@@ -49,22 +49,7 @@ class Seed {
     't10': '00:06',
   };
 
-  static const Map<String, String> _owners = {
-    't1': 'salma',
-    't2': 'jana',
-    't3': 'nour',
-    't5': 'salma',
-    't6': 'ali',
-    't8': 'omar',
-  };
-
-  static List<Task> tasks() {
-    final list = _tasks();
-    for (final task in list) {
-      task.assignee = _owners[task.id];
-    }
-    return list;
-  }
+  static List<Task> tasks() => _tasks();
 
   static List<Task> _tasks() => [
         Task(
