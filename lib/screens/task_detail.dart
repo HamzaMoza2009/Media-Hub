@@ -772,7 +772,9 @@ class _SubtaskRow extends StatelessWidget {
         ? 'in review'
         : 'to do';
     return GestureDetector(
-      onTap: () => state.toggleSubtask(task.id, subtask.id),
+      onTap: () => state.isLead && state.subtasksOf(task.id).isNotEmpty
+          ? state.reopenSubtask(task.id, subtask.id)
+          : state.toggleSubtask(task.id, subtask.id),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
         decoration: BoxDecoration(

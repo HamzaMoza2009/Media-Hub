@@ -834,6 +834,33 @@ class AppState extends ChangeNotifier {
     toast('${p.shortTitle} — every subtask is through, sent to Miss Maha');
   }
 
+  /// When Miss Maha sends a tree back, it returns to the team lead, and the
+  /// lead reopens the one subtask that needs the work: the rest stay as they
+  /// are, and the tree waits for that subtask again.
+  void reopenSubtask(String parentId, String subtaskId) {
+    final p = task(parentId);
+    if (p == null || !isLead) return;
+    final pos = p.subtasks.indexWhere((s) => s.id == subtaskId);
+    if (pos < 0) return;
+    Task? child;
+    for (final k in subtasksOf(parentId)) {
+      if (k.treePos == pos + 1) child = k;
+    }
+    if (child == null) return;
+    child.leaderStatus = 'none';
+    child.finalStatus = 'none';
+    child.status = 'progress';
+    child.versions++;
+    p.finalStatus = 'none';
+    p.leaderStatus = 'pending';
+    p.status = 'progress';
+    _syncTree(child);
+    toast(
+      '${child.shortTitle} reopened — back with ${person(child.assignee).firstName}',
+    );
+    notifyListeners();
+  }
+
   void finalDecide(String id, bool approve, {String note = ''}) {
     final t = task(id);
     if (t == null) return;
