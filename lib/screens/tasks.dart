@@ -168,8 +168,7 @@ class TasksScreen extends StatelessWidget {
           const SizedBox(height: 16),
           EmptyState(
             icon: 'tasks',
-            title: 'No tasks here',
-            desc: 'Nothing matches this filter right now. Try all tasks or another team.',
+            title: 'No tasks match',
             actionLabel: 'Show all tasks',
             onAction: () => state.setFilter('all'),
           ),
