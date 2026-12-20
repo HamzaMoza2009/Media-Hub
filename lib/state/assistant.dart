@@ -86,8 +86,18 @@ String aiReply(String q, Person u, AppState s) {
                   : 'not started'}</li>',
         )
         .join();
+    // The closing line talks about the tree's blocker, which is other people's
+    // work. A member gets a line about their own part instead.
+    final mineLeft = left.where((sub) => sub.assignee == u.id).toList();
+    final tail = seesTeam
+        ? 'The photo grade is the blocker: the carousel and the reel both need those frames.'
+        : mineLeft.isEmpty
+        ? 'Nothing of it is waiting on you.'
+        : mineLeft.every((sub) => sub.status == 'review')
+        ? 'Your part is with the team lead for review.'
+        : 'Your part is still in progress.';
     return "Sports Day is $doneCount of ${visible.length} done${seesTeam ? '' : ' on your part'}, due Monday. What is left:<ul>$items</ul>"
-        "The photo grade is the blocker: the carousel and the reel both need those frames.${srcLine('Sports Day 2026 · updated 12 min ago')}";
+        "$tail${srcLine('Sports Day 2026 · updated 12 min ago')}";
   }
 
   if (ql.contains('caption')) {
