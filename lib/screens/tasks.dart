@@ -247,129 +247,169 @@ class _Chip extends StatelessWidget {
 
 /// A card that moves when swiped: right for the step forward, left to send it
 /// back. A card with nothing to do for this person stays still.
-class _SwipeWrap extends StatefulWidget {
+class _Swipeable extends StatefulWidget {
+  const _Swipeable({
+    required this.child,
+    this.forward,
+    this.back,
+    this.onForward,
+    this.onBack,
+    this.radius = 16,
+    this.backing,
+  });
+
+  final Widget child;
+  final String? forward;
+  final String? back;
+  final VoidCallback? onForward;
+  final VoidCallback? onBack;
+  final double radius;
+  final Color? backing;
+
+  @override
+  State<_Swipeable> createState() => _SwipeableState();
+}
+
+class _SwipeableState extends State<_Swipeable> {
+  double _dx = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.forward == null && widget.back == null) return widget.child;
+    final tok = MhTheme.colors(context);
+    final dx = _dx.clamp(-170.0, 170.0).toDouble();
+    final forwardSide = dx >= 0;
+    final label = forwardSide ? widget.forward : widget.back;
+    final tint = forwardSide
+        ? (tok.dark ? const Color(0xFF8EE8B4) : const Color(0xFF0F7A44))
+        : (tok.dark ? const Color(0xFFFFB020) : const Color(0xFF8A5A00));
+    final glow = forwardSide ? const Color(0x332ECC71) : const Color(0x33FFB020);
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(widget.radius),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: Container(
+              color:
+                  widget.backing ??
+                  (tok.dark ? const Color(0xFF0B0B10) : const Color(0xFFE8E2DC)),
+              child: Align(
+                alignment: forwardSide
+                    ? Alignment.centerLeft
+                    : Alignment.centerRight,
+                child: Opacity(
+                  opacity: dx.abs() < 6 ? 0 : 1,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 22),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: forwardSide
+                            ? Alignment.centerLeft
+                            : Alignment.centerRight,
+                        end: forwardSide
+                            ? Alignment.centerRight
+                            : Alignment.centerLeft,
+                        colors: [
+                          tok.dark ? const Color(0x05FFFFFF) : Colors.transparent,
+                          glow,
+                        ],
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (forwardSide) ...[
+                          Text(
+                            label ?? '',
+                            style: sans(11, weight: 700, em: .08, color: tint),
+                          ),
+                          const SizedBox(width: 8),
+                          MhIcon('arrowRight', size: 15, color: tint),
+                        ] else ...[
+                          MhIcon('arrowLeft', size: 15, color: tint),
+                          const SizedBox(width: 8),
+                          Text(
+                            label ?? '',
+                            style: sans(11, weight: 700, em: .08, color: tint),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Transform.translate(
+            offset: Offset(dx, 0),
+            child: GestureDetector(
+              onHorizontalDragUpdate: (details) =>
+                  setState(() => _dx += details.delta.dx),
+              onHorizontalDragEnd: (_) {
+                final moved = _dx;
+                setState(() => _dx = 0);
+                if (moved > 70) {
+                  widget.onForward?.call();
+                } else if (moved < -70) {
+                  widget.onBack?.call();
+                }
+              },
+              child: widget.child,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SwipeWrap extends StatelessWidget {
   const _SwipeWrap({required this.task, this.pool = false});
 
   final Task task;
   final bool pool;
 
   @override
-  State<_SwipeWrap> createState() => _SwipeWrapState();
-}
-
-class _SwipeWrapState extends State<_SwipeWrap> {
-  double _dx = 0;
-
-  @override
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
-    final tok = MhTheme.colors(context);
-    final t = widget.task;
-    final deciding = state.canDecideSwipe(t);
-    final forward = deciding
-        ? 'Approve'
-        : (state.canSubmitSwipe(t) ? 'Submit for review' : null);
-    final back = deciding
-        ? 'Request revision'
-        : (state.canReleaseSwipe(t) ? 'Release' : null);
-
-    if (forward == null && back == null) {
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: _TaskCard(task: t, pool: widget.pool),
-      );
-    }
-
-    final dx = _dx.clamp(-170.0, 170.0).toDouble();
-    final forwardSide = dx >= 0;
-    final label = forwardSide ? forward : back;
-    final tint = forwardSide
-        ? (tok.dark ? const Color(0xFF8EE8B4) : const Color(0xFF0F7A44))
-        : (tok.dark ? const Color(0xFFFFB020) : const Color(0xFF8A5A00));
-    final glow = forwardSide ? const Color(0x332ECC71) : const Color(0x33FFB020);
-
-    void run(String? action) {
-      if (action == null) return;
-      switch (action) {
-        case 'Approve':
-          state.swipeApprove(t.id);
-        case 'Submit for review':
-          state.swipeSubmit(t.id);
-        case 'Release':
-          state.swipeRelease(t.id);
-        case 'Request revision':
-          state.swipeRevision(t.id);
-      }
+    final t = task;
+    String? forward;
+    String? back;
+    VoidCallback? onForward;
+    VoidCallback? onBack;
+    if (state.canDecideSwipe(t)) {
+      forward = 'Approve';
+      back = 'Request revision';
+      onForward = () => state.swipeApprove(t.id);
+      onBack = () => state.swipeRevision(t.id);
+    } else if (state.isTeamLeadOf(t)) {
+      if (state.canMoveForwardSwipe(t)) forward = 'Move forward';
+      if (state.canMoveBackSwipe(t)) back = 'Move back';
+      onForward = () => state.swipeMoveForward(t.id);
+      onBack = () => state.swipeMoveBack(t.id);
+    } else {
+      if (state.canSubmitSwipe(t)) forward = 'Submit for review';
+      if (state.canReleaseSwipe(t)) back = 'Release';
+      onForward = () => state.swipeSubmit(t.id);
+      onBack = () => state.swipeRelease(t.id);
     }
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(R.taskCard),
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: Container(
-                color: tok.dark ? const Color(0xFF0B0B10) : const Color(0xFFE8E2DC),
-                child: Align(
-                  alignment: forwardSide ? Alignment.centerLeft : Alignment.centerRight,
-                  child: Opacity(
-                    opacity: dx.abs() < 6 ? 0 : 1,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 22),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: forwardSide ? Alignment.centerLeft : Alignment.centerRight,
-                          end: forwardSide ? Alignment.centerRight : Alignment.centerLeft,
-                          colors: [
-                            tok.dark ? const Color(0x05FFFFFF) : Colors.transparent,
-                            glow,
-                          ],
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (forwardSide) ...[
-                            Text(label ?? '', style: sans(11, weight: 700, em: .08, color: tint)),
-                            const SizedBox(width: 8),
-                            MhIcon('arrowRight', size: 15, color: tint),
-                          ] else ...[
-                            MhIcon('arrowLeft', size: 15, color: tint),
-                            const SizedBox(width: 8),
-                            Text(label ?? '', style: sans(11, weight: 700, em: .08, color: tint)),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            Transform.translate(
-              offset: Offset(dx, 0),
-              child: GestureDetector(
-                onHorizontalDragUpdate: (details) => setState(() => _dx += details.delta.dx),
-                onHorizontalDragEnd: (_) {
-                  final moved = _dx;
-                  setState(() => _dx = 0);
-                  if (moved > 70) {
-                    run(forward);
-                  } else if (moved < -70) {
-                    run(back);
-                  }
-                },
-                child: _TaskCard(task: t, pool: widget.pool),
-              ),
-            ),
-          ],
-        ),
+      child: _Swipeable(
+        forward: forward,
+        back: back,
+        onForward: onForward,
+        onBack: onBack,
+        radius: R.taskCard,
+        child: _TaskCard(task: t, pool: pool),
       ),
     );
   }
 }
 
-/// Finished work, folded behind a row that shows only how much of it there is.
+
 class _DoneFold extends StatefulWidget {
   const _DoneFold({required this.count, required this.cards});
 
@@ -617,39 +657,47 @@ class _LeaderStrip extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           for (final t in queue) ...[
-            Row(
-              children: [
-                Expanded(
-                  child: GestureDetector(
-                    onTap: () => state.go('/tasks/${t.id}'),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(t.title, style: sans(12.5, weight: 600, color: tok.text)),
-                        const SizedBox(height: 3),
-                        Text(
-                          '${state.person(t.memberId.isEmpty ? (t.assignee ?? t.leaderId) : t.memberId).firstName} · v${t.versions} · ${t.submitted}',
-                          style: sans(10.5, color: tok.dim),
-                        ),
-                      ],
+            _Swipeable(
+              forward: 'Approve',
+              back: 'Revision',
+              onForward: () => state.swipeApprove(t.id),
+              onBack: () => state.swipeRevision(t.id),
+              radius: 12,
+              backing: Colors.transparent,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () => state.go('/tasks/${t.id}'),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(t.title, style: sans(12.5, weight: 600, color: tok.text)),
+                          const SizedBox(height: 3),
+                          Text(
+                            '${state.person(t.memberId.isEmpty ? (t.assignee ?? t.leaderId) : t.memberId).firstName} · v${t.versions} · ${t.submitted}',
+                            style: sans(10.5, color: tok.dim),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 10),
-                Btn(
-                  label: 'Approve',
-                  small: true,
-                  kind: BtnKind.primary,
-                  onTap: () => state.leaderDecide(t.id, true),
-                ),
-                const SizedBox(width: 7),
-                Btn(
-                  label: 'Revision',
-                  small: true,
-                  kind: BtnKind.ghost,
-                  onTap: () => state.openRevisionNote(t.id),
-                ),
-              ],
+                  const SizedBox(width: 10),
+                  Btn(
+                    label: 'Approve',
+                    small: true,
+                    kind: BtnKind.primary,
+                    onTap: () => state.leaderDecide(t.id, true),
+                  ),
+                  const SizedBox(width: 7),
+                  Btn(
+                    label: 'Revision',
+                    small: true,
+                    kind: BtnKind.ghost,
+                    onTap: () => state.openRevisionNote(t.id),
+                  ),
+                ],
+              ),
             ),
             if (t != queue.last) const SizedBox(height: 10),
           ],

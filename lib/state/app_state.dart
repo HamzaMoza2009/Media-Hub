@@ -1101,6 +1101,21 @@ class AppState extends ChangeNotifier {
   bool canReleaseSwipe(Task t) =>
       user != null && !t.isTree && t.assignee == user!.id && t.status != 'done';
 
+  /// The leader's own gesture on their team's work: right moves it forward,
+  /// left sends it back. Same transitions as the buttons in the task detail.
+  bool isTeamLeadOf(Task t) => user?.role == 'lead' && t.team == user!.team;
+
+  bool canMoveForwardSwipe(Task t) =>
+      isTeamLeadOf(t) &&
+      t.assignee != null &&
+      t.status != 'done' &&
+      t.finalStatus != 'awaiting' &&
+      t.finalStatus != 'approved' &&
+      !(t.isTree && subtasksOf(t.id).any((k) => k.status != 'done'));
+
+  bool canMoveBackSwipe(Task t) =>
+      isTeamLeadOf(t) && t.assignee != null && t.status != 'done';
+
   bool canDecideSwipe(Task t) =>
       (user?.role == 'lead' && t.leaderStatus == 'pending' && t.status == 'review') ||
       (user?.role == 'admin' && t.finalStatus == 'awaiting' && t.status == 'review');
@@ -1145,6 +1160,19 @@ class AppState extends ChangeNotifier {
     } else {
       leaderDecide(id, true);
     }
+  }
+
+  void swipeMoveForward(String id) {
+    final t = task(id);
+    if (t == null || !canMoveForwardSwipe(t)) return;
+    _snapshot(t, 'Moved forward');
+    moveForward(id);
+  }
+
+  void swipeMoveBack(String id) {
+    final t = task(id);
+    if (t == null || !canMoveBackSwipe(t)) return;
+    openRevisionNote(id);
   }
 
   void swipeRevision(String id) {
