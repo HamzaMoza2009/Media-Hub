@@ -811,19 +811,12 @@ class AppState extends ChangeNotifier {
       t.leaderNote = note.trim().isEmpty
           ? 'Approved by the team leader.'
           : note.trim();
-      if (t.isSubtask) {
-        // A subtask's review stops at its team lead. The tree is what goes on
-        // to Miss Maha, and only once every subtask has been through.
-        t.status = 'done';
-        t.finalStatus = 'none';
-        _syncTree(t);
-        _maybeSendTree(t.parentId);
-        toast('Approved — ${t.shortTitle} is done');
-      } else {
-        t.finalStatus = 'awaiting';
-        t.status = 'review';
-        toast('Approved — sent to Miss Maha for final approval');
-      }
+      // The lead's approval hands the work up, it does not finish it. Every
+      // task waits on Miss Maha before it is Done, a subtask included.
+      t.finalStatus = 'awaiting';
+      t.status = 'review';
+      if (t.isSubtask) _syncTree(t);
+      toast('Approved — sent to Miss Maha for final approval');
     } else {
       t.leaderStatus = 'revision';
       t.finalStatus = 'none';
@@ -855,7 +848,9 @@ class AppState extends ChangeNotifier {
     if (p.finalStatus == 'awaiting' || p.finalStatus == 'approved') return;
     final kids = subtasksOf(parentId);
     if (kids.isEmpty) return;
-    if (!kids.every((k) => k.leaderStatus == 'approved')) return;
+    // The tree goes up once its parts are finished, not while they are still
+    // waiting on Miss Maha, so a tree can never read Done ahead of a subtask.
+    if (!kids.every((k) => k.status == 'done')) return;
     p.leaderStatus = 'approved';
     p.finalStatus = 'awaiting';
     p.status = 'review';
@@ -898,6 +893,10 @@ class AppState extends ChangeNotifier {
       t.finalStatus = 'approved';
       t.status = 'done';
       if (note.trim().isNotEmpty) t.finalNote = note.trim();
+      if (t.isSubtask) {
+        _syncTree(t);
+        _maybeSendTree(t.parentId);
+      }
       toast('Final approval given — ${t.shortTitle} is done');
     } else {
       // Back goes to the team leader, not the member and not the pool: the
