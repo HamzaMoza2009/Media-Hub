@@ -919,13 +919,15 @@ class _ChecklistRow extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  '$who · ${done ? 'done' : 'in progress'}',
+                  done ? '$who · done' : who,
                   style: sans(10.5, color: tok.dim),
                 ),
               ],
             ),
           ),
-          StatusPill(done ? 'done' : 'progress'),
+          // An unticked step carries no status word at all: the empty circle
+          // already says it is not done.
+          if (done) StatusPill('done'),
         ],
       ),
     );

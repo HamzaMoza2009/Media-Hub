@@ -586,7 +586,9 @@ class _TaskCard extends StatelessWidget {
                             kind: BtnKind.primary,
                             onTap: () => state.claimTask(task.id),
                           )
-                        else
+                        // Nobody owns a pool card, so it has no status to show:
+                        // being in the pool is the state.
+                        else if (!pool)
                           StatusPill(task.status),
                       ],
                     ),
