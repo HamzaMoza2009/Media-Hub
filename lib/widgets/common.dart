@@ -647,56 +647,6 @@ class PlayDot extends StatelessWidget {
   }
 }
 
-/// The film strip with its sprocket holes, as the stylesheets draw it.
-class FilmStrip extends StatelessWidget {
-  const FilmStrip({super.key, required this.children, this.height});
-
-  final List<Widget> children;
-  final double? height;
-
-  @override
-  Widget build(BuildContext context) {
-    final tok = MhTheme.colors(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      decoration: BoxDecoration(
-        color: tok.dark ? const Color(0x07FFFFFF) : const Color(0x0A1A121E),
-        border: Border(top: BorderSide(color: tok.line), bottom: BorderSide(color: tok.line)),
-      ),
-      child: Stack(
-        children: [
-          Positioned(top: -10, left: 0, right: 0, height: 7, child: CustomPaint(painter: _SprocketPainter(tok.dark))),
-          Positioned(bottom: -10, left: 0, right: 0, height: 7, child: CustomPaint(painter: _SprocketPainter(tok.dark))),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Row(children: children),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SprocketPainter extends CustomPainter {
-  _SprocketPainter(this.dark);
-
-  final bool dark;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = dark ? const Color(0x6BFFFFFF) : const Color(0x401A121E);
-    const spacing = 10.0;
-    var x = spacing / 2;
-    while (x < size.width) {
-      canvas.drawCircle(Offset(x, size.height / 2), 1.1, paint);
-      x += spacing;
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _SprocketPainter oldDelegate) => oldDelegate.dark != dark;
-}
-
 // ---------------------------------------------------------------- glass
 class Glass extends StatelessWidget {
   const Glass({

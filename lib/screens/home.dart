@@ -123,7 +123,6 @@ class _MemberHome extends StatelessWidget {
               ),
               for (final t in rows)
                 _TaskRow(task: t, onOpen: () => state.go('/tasks/${t.id}'), onComplete: () => state.toggleComplete(t.id)),
-              _ReelSection(onOpenLibrary: () => state.go('/library')),
               if (!isDesktop) _TeamPulse(pulse: pulse, onAsk: () => state.go('/assistant')),
             ],
           ),
@@ -857,59 +856,6 @@ class _TaskRow extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _ReelSection extends StatelessWidget {
-  const _ReelSection({required this.onOpenLibrary});
-
-  final VoidCallback onOpenLibrary;
-
-  @override
-  Widget build(BuildContext context) {
-    const frames = [
-      ['shoot-track', 'Sports day'],
-      ['shoot-concert', 'Winter concert'],
-      ['shoot-basketball', 'Semifinal'],
-      ['shoot-portrait', 'Portraits'],
-      ['shoot-bookfair', 'Book fair'],
-    ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SecHead(num: '03', label: 'Latest from the crew', link: 'Library', onLink: onOpenLibrary),
-        FilmStrip(
-          children: [
-            for (final frame in frames)
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 2),
-                  child: SizedBox(
-                    height: 68,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(2),
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          Image.asset('assets/img/${frame[0]}.jpg', fit: BoxFit.cover),
-                          Positioned(
-                            left: 6,
-                            bottom: 5,
-                            child: Text(
-                              frame[1].toUpperCase(),
-                              style: sans(8, weight: 700, em: .06, color: Colors.white),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ],
     );
   }
 }
