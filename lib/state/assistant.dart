@@ -16,6 +16,9 @@ String aiReply(String q, Person u, AppState s) {
             t.assignee == u.id || t.subtasks.any((sub) => sub.assignee == u.id),
       )
       .toList();
+  // A member hears about their own work and the open pool only: another
+  // member's task is not theirs to see, in an answer any more than in a list.
+  final seesTeam = u.role == 'admin' || u.role == 'lead';
 
   if (u.role == 'guest' &&
       !(ql.contains('course') ||
@@ -35,21 +38,44 @@ String aiReply(String q, Person u, AppState s) {
           "Editing has the oldest one. Want me to nudge Kareem?${srcLine('Tasks · all teams · just now')}";
     }
     if (overdue.isEmpty) {
+      if (!seesTeam) {
+        final dueToday = scope
+            .where((t) => t.deadline == 'Today' && t.status != 'done')
+            .toList();
+        final items = dueToday
+            .take(2)
+            .map(
+              (t) =>
+                  '<li><b>${t.title}</b> (${t.assignee == null ? 'open pool' : t.status == 'review' ? 'in review' : 'in progress'})</li>',
+            )
+            .join();
+        return "Nothing of yours is overdue.${items.isEmpty ? '' : ' Due today:<ul>$items</ul>'}"
+            "${srcLine('Tasks · ${s.teamName(u)} · just now')}";
+      }
       return "Nothing of yours is overdue. Two things are due today:<ul>"
           "<li><b>Instagram carousel — semifinal result</b> (in review)</li>"
           "<li><b>Basketball gallery</b> (waiting on Nour)</li></ul>"
           "${srcLine('Tasks · ${s.teamName(u)} · just now')}";
     }
     final t = overdue.first;
-    return "One thing is overdue on your team:<ul>"
-        "<li><b>${t.title}</b> · ${s.person(t.assignee).firstName} · ${t.deadline.replaceFirst('Overdue ', '')} late, still ${t.status == 'done' ? 'done' : (t.status == 'review' ? 'in review' : 'in progress')}</li></ul>"
-        "Two more are due today. Nothing else is slipping.${srcLine('Tasks · ${s.teamName(u)} · just now')}";
+    final who = seesTeam ? ' · ${s.person(t.assignee).firstName}' : '';
+    return "${seesTeam ? 'One thing is overdue on your team' : 'One thing of yours is overdue'}:<ul>"
+        "<li><b>${t.title}</b>$who · ${t.deadline.replaceFirst('Overdue ', '')} late, still ${t.status == 'done' ? 'done' : (t.status == 'review' ? 'in review' : 'in progress')}</li></ul>"
+        "${seesTeam ? 'Two more are due today. Nothing else is slipping.' : 'Nothing else of yours is slipping.'}${srcLine('Tasks · ${s.teamName(u)} · just now')}";
   }
 
   if (ql.contains('sports day') || ql.contains('left on')) {
     final t = s.tasks.firstWhere((x) => x.id == 't1');
-    final left = t.subtasks.where((sub) => sub.status != 'done').toList();
-    final doneCount = t.subtasks.where((sub) => sub.status == 'done').length;
+    // A member only hears about the subtasks they hold; the lead and the admin
+    // see the whole tree.
+    final visible = seesTeam
+        ? t.subtasks
+        : t.subtasks.where((sub) => sub.assignee == u.id).toList();
+    if (visible.isEmpty) {
+      return "Sports Day 2026 is a team job and none of its subtasks are yours.${srcLine('Sports Day 2026 · updated 12 min ago')}";
+    }
+    final left = visible.where((sub) => sub.status != 'done').toList();
+    final doneCount = visible.where((sub) => sub.status == 'done').length;
     final items = left
         .map(
           (sub) =>
@@ -60,7 +86,7 @@ String aiReply(String q, Person u, AppState s) {
                   : 'not started'}</li>',
         )
         .join();
-    return "Sports Day is $doneCount of ${t.subtasks.length} done, due Monday. What is left:<ul>$items</ul>"
+    return "Sports Day is $doneCount of ${visible.length} done${seesTeam ? '' : ' on your part'}, due Monday. What is left:<ul>$items</ul>"
         "The photo grade is the blocker: the carousel and the reel both need those frames.${srcLine('Sports Day 2026 · updated 12 min ago')}";
   }
 
@@ -72,8 +98,11 @@ String aiReply(String q, Person u, AppState s) {
   }
 
   if (ql.contains('idea') || ql.contains('post')) {
+    final lens = seesTeam
+        ? '15s vertical of Mariam culling the sports day set'
+        : '15s vertical of the sports day set';
     return "Three that fit this week:<ul>"
-        "<li><b>Behind the lens</b> — 15s vertical of Mariam culling the sports day set</li>"
+        "<li><b>Behind the lens</b> — $lens</li>"
         "<li><b>Score in 3 frames</b> — the winning basket as a photo sequence</li>"
         "<li><b>Crew call</b> — carousel of the three leads and what their team shot this term</li></ul>"
         "${srcLine('Based on 14 tasks this week')}";
@@ -104,6 +133,18 @@ String aiReply(String q, Person u, AppState s) {
     }
     if (u.role == 'guest') {
       return "Three teams: Graphic Design (Omar), Photography (Nour) and Editing (Youssef), plus Miss Maha who runs the program. Guests see the course and their application until they join.${srcLine('Program · public view')}";
+    }
+    if (!seesTeam) {
+      final open = mine.where((t) => t.status != 'done').toList();
+      final items = open
+          .take(4)
+          .map(
+            (t) =>
+                '<li><b>${t.title}</b> — ${t.status == 'review' ? 'in review' : 'in progress'}</li>',
+          )
+          .join();
+      return "Your part of ${s.teamName(u)} this week:<ul>$items</ul>"
+          "Ask me for a status, a caption, or what is left on any task.${srcLine('Tasks · ${s.teamName(u)} · just now')}";
     }
     return "${s.teamName(u)} this week:<ul>"
         "<li><b>Omar</b> — Sports Day recap in progress</li>"
