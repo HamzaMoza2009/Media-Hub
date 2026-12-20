@@ -149,7 +149,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
           EmptyState(
             icon: 'library',
             title: 'No assets match',
-            desc: 'Nothing in the library matches that search. Try another word or clear the filters.',
             actionLabel: 'Clear filters',
             onAction: state.clearSearch,
           ),
