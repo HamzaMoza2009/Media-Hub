@@ -102,7 +102,7 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
                     tok,
                     TextField(
                       controller: _title,
-                      onChanged: (v) => draft.title = v,
+                      onChanged: (v) => setState(() => draft.title = v),
                       style: sans(13.5, color: tok.text),
                       decoration: InputDecoration(
                         isDense: true,
@@ -423,13 +423,8 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
                       icon: 'plus',
                       block: true,
                       kind: BtnKind.primary,
-                      onTap: () {
-                        if (draft.title.trim().isEmpty) {
-                          state.toast('Give the task a title first');
-                          return;
-                        }
-                        state.createTask();
-                      },
+                      enabled: draft.title.trim().isNotEmpty,
+                      onTap: state.createTask,
                     ),
                   ),
                 ],
@@ -440,13 +435,8 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
                 icon: 'plus',
                 block: true,
                 kind: BtnKind.primary,
-                onTap: () {
-                  if (draft.title.trim().isEmpty) {
-                    state.toast('Give the task a title first');
-                    return;
-                  }
-                  state.createTask();
-                },
+                enabled: draft.title.trim().isNotEmpty,
+                onTap: state.createTask,
               ),
               const SizedBox(height: 9),
               Btn(label: 'Cancel', block: true, onTap: state.closeCompose),
