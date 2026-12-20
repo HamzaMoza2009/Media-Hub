@@ -84,7 +84,7 @@ class StatusScreen extends StatelessWidget {
                         ),
                       ),
                       SectionHead(
-                        label: 'Where it is',
+                        label: '',
                         trailing: Text('Step ${stage + 1} of 4', style: sans(12.5, color: tok.muted)),
                       ),
                       Container(

@@ -201,10 +201,9 @@ class CourseModule {
 }
 
 class Course {
-  const Course({required this.title, required this.blurb, required this.modules});
+  const Course({required this.title, required this.modules});
 
   final String title;
-  final String blurb;
   final List<CourseModule> modules;
 }
 

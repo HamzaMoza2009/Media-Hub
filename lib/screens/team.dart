@@ -61,8 +61,6 @@ class TeamScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('Open in the pool', style: sans(15, weight: 650, color: tok.text)),
-                    const SizedBox(height: 2),
-                    Text('Unowned work anyone on the crew can claim.', style: sans(13, color: tok.muted)),
                   ],
                 ),
               ),

@@ -102,11 +102,6 @@ class _AssistantScreenState extends State<AssistantScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text("Ask about your $scopeWord's work", style: sans(13, weight: 600, color: tok.text)),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Deadlines, owners, captions, the course. Pick a question below or type your own.',
-                      style: sans(12, lh: 1.45, color: tok.dim),
-                    ),
                   ],
                 ),
               ),

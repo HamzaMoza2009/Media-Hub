@@ -458,7 +458,6 @@ class Seed {
 
   static const Course course = Course(
     title: 'Media Team Foundations',
-    blurb: 'Six short modules on how the team shoots, edits and ships. Finish them and the application opens.',
     modules: [
       CourseModule(n: 1, title: 'How the media team works', meta: 'Video · 6 min', done: true),
       CourseModule(n: 2, title: 'Framing and exposure basics', meta: 'Video · 11 min', done: true),

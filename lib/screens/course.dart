@@ -70,8 +70,6 @@ class CourseScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const SizedBox(height: 16),
-                      Text(Seed.course.blurb, style: sans(13.5, lh: 1.55, color: tok.muted)),
-                      const SizedBox(height: 14),
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
