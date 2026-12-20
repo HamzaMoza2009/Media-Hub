@@ -36,7 +36,6 @@ class TasksScreen extends StatelessWidget {
       'mine': all.where((t) => t.assignee == user.id || t.subtasks.any((s) => s.assignee == user.id)).length,
     };
     final overdue = all.where((t) => t.deadline.startsWith('Overdue')).length;
-    final today = all.where((t) => t.deadline == 'Today').length;
     // Nobody can claim a tree, so a tree never sits in the open pool: it lives
     // in the lane its status names, whether or not anyone owns it.
     final pool = list.where((t) => t.assignee == null && t.status != 'done' && !t.isTree).toList();
@@ -71,7 +70,7 @@ class TasksScreen extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Text(
-          '${all.length} tasks · $overdue overdue · $today due today',
+          '${all.length} · $overdue overdue',
           style: sans(12.5, em: -.01, color: tok.muted),
         ),
         const SizedBox(height: 16),
@@ -108,26 +107,6 @@ class TasksScreen extends StatelessWidget {
           const SizedBox(height: 16),
           const _LeaderStrip(),
         ],
-        if (list.isNotEmpty && user.role == 'lead') ...[
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              color: tok.dark ? const Color(0x0AFFFFFF) : Colors.white,
-              borderRadius: BorderRadius.circular(999),
-              border: Border.all(color: tok.dark ? const Color(0x13FFFFFF) : tok.line),
-            ),
-            child: Row(
-              children: [
-                MhIcon('swipe', size: 14, color: tok.accent),
-                const SizedBox(width: 9),
-                Text('Swipe a card to change its status', style: sans(12, lh: 1.35, color: tok.muted)),
-                const Spacer(),
-                MhIcon('arrowRight', size: 14, color: tok.accent),
-              ],
-            ),
-          ),
-        ],
         if (pool.isNotEmpty) ...[
           const SizedBox(height: 20),
           Row(
@@ -147,8 +126,6 @@ class TasksScreen extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 6),
-          Text('Nobody owns these yet. Claim one and it lands in your own work.', style: sans(11, color: tok.dim)),
           const SizedBox(height: 10),
           _Grid(children: [for (final t in pool) _TaskCard(task: t, pool: true)]),
         ],
@@ -460,8 +437,6 @@ class _TaskCard extends StatelessWidget {
     final state = AppStateScope.of(context);
     final tok = MhTheme.colors(context);
     final who = state.person(task.assignee);
-    final late = task.deadline.startsWith('Overdue');
-    final depts = state.deptsOf(task);
 
     return GestureDetector(
       onTap: () => state.go('/tasks/${task.id}'),
@@ -522,18 +497,6 @@ class _TaskCard extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Wrap(
-                                spacing: 5,
-                                runSpacing: 4,
-                                crossAxisAlignment: WrapCrossAlignment.center,
-                                children: [
-                                  if (task.isTree) const TeamTag('', tree: true) else _TypeChip('Normal', tok.muted),
-                                  _PriChip(task.priority),
-                                  for (final d in depts.take(3)) TeamTag(d),
-                                  if (late) const OverduePill(),
-                                ],
-                              ),
-                              const SizedBox(height: 7),
                               Text(
                                 task.title,
                                 maxLines: 2,
@@ -578,8 +541,7 @@ class _TaskCard extends StatelessWidget {
                     const SizedBox(height: 11),
                     Row(
                       children: [
-                        Expanded(child: _Counts(task)),
-                        const SizedBox(width: 8),
+                        const Spacer(),
                         if (pool && !task.isTree && state.canClaimWork)
                           Btn(
                             label: 'Claim',
@@ -600,109 +562,6 @@ class _TaskCard extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// The four counts the review pipeline runs on. The card keeps these and the
-/// status pill only: no progress bar and no fraction, so the maths is not
-/// repeated three times the way the hunda-12 build does it.
-class _Counts extends StatelessWidget {
-  const _Counts(this.task);
-
-  final Task task;
-
-  @override
-  Widget build(BuildContext context) {
-    final tok = MhTheme.colors(context);
-    final t = task;
-    final int approved = t.subtasks.isEmpty
-        ? (t.status == 'done' ? 1 : 0)
-        : t.subtasks.where((s) => s.status == 'done').length;
-    final int inProgress = t.subtasks.isEmpty
-        ? (t.status == 'progress' ? 1 : 0)
-        : t.subtasks.where((s) => s.status == 'progress').length;
-    final int leaderReview = t.subtasks.isEmpty
-        ? (t.leaderStatus == 'pending' ? 1 : 0)
-        : t.subtasks.where((s) => s.status == 'review').length;
-    final int finalReview = t.finalStatus == 'awaiting' ? 1 : 0;
-    final items = <List<Object>>[
-      ['approved', approved],
-      ['in progress', inProgress],
-      ['leader review', leaderReview],
-      ['final review', finalReview],
-    ];
-    return Wrap(
-      spacing: 9,
-      runSpacing: 3,
-      children: [
-        for (final it in items)
-          Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(
-                  text: '${it[1]} ',
-                  style: sans(11, weight: 700, color: (it[1] as int) == 0 ? tok.dim : tok.text),
-                ),
-                TextSpan(text: it[0] as String, style: sans(10.5, color: tok.dim)),
-              ],
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-class _TypeChip extends StatelessWidget {
-  const _TypeChip(this.text, this.color);
-
-  final String text;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final tok = MhTheme.colors(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: tok.line),
-      ),
-      child: Text(text.toUpperCase(), style: sans(9, weight: 700, em: .1, color: color)),
-    );
-  }
-}
-
-class _PriChip extends StatelessWidget {
-  const _PriChip(this.priority);
-
-  final String priority;
-
-  @override
-  Widget build(BuildContext context) {
-    final tok = MhTheme.colors(context);
-    late Color color;
-    switch (priority) {
-      case 'high':
-        color = const Color(0xFFE2542F);
-        break;
-      case 'low':
-        color = tok.muted;
-        break;
-      default:
-        color = const Color(0xFFB07D18);
-    }
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: tok.dark ? .14 : .1),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: color.withValues(alpha: .3)),
-      ),
-      child: Text(
-        priority[0].toUpperCase() + priority.substring(1),
-        style: sans(9.5, weight: 600, color: color),
       ),
     );
   }
@@ -737,11 +596,6 @@ class _LeaderStrip extends StatelessWidget {
               const Spacer(),
               Text('${queue.length}', style: sans(11, weight: 700, color: tok.accent)),
             ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Your team submitted this work. Approve it to send it to Miss Maha, or send it back with a note.',
-            style: sans(11.5, lh: 1.5, color: tok.muted),
           ),
           const SizedBox(height: 10),
           for (final t in queue) ...[

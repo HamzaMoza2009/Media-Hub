@@ -754,10 +754,8 @@ class HtmlBubble extends StatelessWidget {
     final bold = base.copyWith(fontWeight: FontWeight.w600, fontVariations: const [FontVariation('wght', 600)], color: tok.dark ? Colors.white : tok.text);
 
     var body = html;
-    String? source;
     final srcMatch = RegExp(r'<div class="src">([\s\S]*?)</div>').firstMatch(body);
     if (srcMatch != null) {
-      source = srcMatch.group(1);
       body = body.replaceRange(srcMatch.start, srcMatch.end, '');
     }
 
@@ -805,20 +803,8 @@ class HtmlBubble extends StatelessWidget {
       _addParagraph(blocks, body, base, bold, tok);
     }
 
-    if (source != null) {
-      blocks.add(Container(
-        margin: const EdgeInsets.only(top: 9),
-        padding: const EdgeInsets.only(top: 8),
-        decoration: BoxDecoration(border: Border(top: BorderSide(color: tok.dark ? const Color(0x17FFFFFF) : tok.line))),
-        child: Row(
-          children: [
-            MhIcon('tasks', size: 11, color: tok.dim),
-            const SizedBox(width: 5),
-            Expanded(child: Text(source.trim(), style: sans(10.5, color: tok.dim))),
-          ],
-        ),
-      ));
-    }
+    // The source caption under an answer is gone by Hamza's call: the answer
+    // is the text, and the line under it was noise.
 
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: blocks);
   }

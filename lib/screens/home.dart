@@ -767,7 +767,7 @@ class _ShootCard extends StatelessWidget {
                     const SizedBox(height: 9),
                     Row(
                       children: [
-                        Text(progress == null ? 'Normal task' : '${progress.done}/${progress.total} subtasks', style: sans(11, color: tok.dim)),
+                        Text(progress == null ? '' : '${progress.done}/${progress.total} subtasks', style: sans(11, color: tok.dim)),
                         const Spacer(),
                         Text(task.deadline, style: sans(11, color: tok.dim)),
                       ],

@@ -562,15 +562,7 @@ class _TaskDetailBody extends StatelessWidget {
           ),
           child: Column(
             children: [
-              if (task.comments.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 11),
-                  child: Text(
-                    'No comments yet.',
-                    style: sans(12.5, color: tok.dim),
-                  ),
-                )
-              else
+              if (task.comments.isNotEmpty)
                 for (var i = 0; i < task.comments.length; i++)
                   Container(
                     padding: const EdgeInsets.symmetric(vertical: 11),
