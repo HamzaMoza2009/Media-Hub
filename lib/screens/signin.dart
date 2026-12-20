@@ -112,6 +112,15 @@ class SignInScreen extends StatelessWidget {
       ),
     );
 
+    // Everyone on the roster can sign in, in the order the team reads: the
+    // admin, then the leads, then the members, then the guests. Anyone added
+    // by an approved join request is on the roster, so they appear here too.
+    final accounts = <List<String>>[
+      for (final role in ['admin', 'lead', 'member', 'guest'])
+        for (final p in state.roster.where((p) => p.role == role))
+          [p.id, _accountHint(p.role, p.team)],
+    ];
+
     final card = Padding(
       padding: EdgeInsets.fromLTRB(0, isDesktop ? 18 : 20, isDesktop ? 22 : 16, 0),
       child: Glass(
@@ -123,7 +132,7 @@ class SignInScreen extends StatelessWidget {
         padding: const EdgeInsets.all(8),
         child: Column(
           children: [
-            for (final account in Seed.demoAccounts)
+            for (final account in accounts)
               Padding(
                 padding: const EdgeInsets.only(bottom: 2),
                 child: _AccountRow(
@@ -239,6 +248,14 @@ class _GradientHeadline extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The line under a person's name on the sign-in card.
+String _accountHint(String role, String team) {
+  if (role == 'admin') return 'Admin · every team';
+  if (role == 'guest') return 'Guest · course only';
+  final name = Seed.teams[team]?.name ?? '';
+  return '${role == 'lead' ? 'Lead' : 'Member'} · $name';
 }
 
 class _AccountRow extends StatelessWidget {

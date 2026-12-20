@@ -482,10 +482,4 @@ class Seed {
   ];
 
   /// The sign-in list, in the prototype's order.
-  static const List<List<String>> demoAccounts = [
-    ['maha', 'Admin · every team'],
-    ['omar', 'Lead · Graphic Design'],
-    ['salma', 'Member · Graphic Design'],
-    ['hamza', 'Guest · course only'],
-  ];
 }
