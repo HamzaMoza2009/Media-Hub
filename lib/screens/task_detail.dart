@@ -301,14 +301,16 @@ class _TaskDetailBody extends StatelessWidget {
             onTap: () => state.moveForward(task.id),
           ),
         ],
-        if (task.assignee == null && !task.isTree)
-          Btn(
-            label: 'Claim this task',
-            icon: 'plus',
-            kind: BtnKind.primary,
-            onTap: () => state.claimTask(task.id),
-          )
-        else if (task.assignee == user.id ||
+        if (task.assignee == null && !task.isTree) ...[
+          // Miss Maha administers and a guest only watches: neither takes work.
+          if (state.canClaimWork)
+            Btn(
+              label: 'Claim this task',
+              icon: 'plus',
+              kind: BtnKind.primary,
+              onTap: () => state.claimTask(task.id),
+            ),
+        ] else if (task.assignee == user.id ||
             user.role == 'admin' ||
             isTeamLead)
           Btn(

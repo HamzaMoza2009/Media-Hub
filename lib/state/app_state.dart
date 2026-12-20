@@ -238,7 +238,9 @@ class AppState extends ChangeNotifier {
     final kids = subtasksOf(p.id);
     if (kids.isEmpty) return;
     if (kids.every((k) => k.status == 'done')) {
-      p.status = 'done';
+      // Every subtask through is not the tree being finished: the tree still
+      // waits on Miss Maha's final approval, and only that makes it done.
+      p.status = p.finalStatus == 'approved' ? 'done' : 'review';
     } else if (kids.any((k) => k.status == 'review')) {
       p.status = 'review';
     } else {
@@ -470,6 +472,7 @@ class AppState extends ChangeNotifier {
       toast('A tree task is not claimed — pick up one of its subtasks');
       return;
     }
+    if (!canClaimWork) return;
     t.assignee = u.id;
     if (t.status == 'todo') t.status = 'progress';
     _syncTree(t);
@@ -533,6 +536,13 @@ class AppState extends ChangeNotifier {
   /// Moving work back and forward is the team leader's gate, not a blind
   /// status cycle: nobody else can move a task between lanes.
   bool get isLead => user?.role == 'lead';
+
+  /// Picking work up out of the pool belongs to the people who do the work.
+  /// Miss Maha administers and does not take tasks; a guest only watches.
+  bool get canClaimWork {
+    final role = user?.role;
+    return role != 'admin' && role != 'guest';
+  }
 
   /// Forward is the leader's approval. It takes the task through review and
   /// lands it in Miss Maha's final approval queue, the same path the leader
