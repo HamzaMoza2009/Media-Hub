@@ -121,18 +121,6 @@ class _MemberHome extends StatelessWidget {
       ],
     );
 
-    final rail = isDesktop
-        ? SizedBox(
-            width: 330,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Btn(label: 'Ask the assistant', icon: 'sparkle', block: true, onTap: () => state.go('/assistant')),
-              ],
-            ),
-          )
-        : null;
-
     return SingleChildScrollView(
       child: Center(
         child: ConstrainedBox(
@@ -146,14 +134,7 @@ class _MemberHome extends StatelessWidget {
                 if (isDesktop)
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 30),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(child: main),
-                        const SizedBox(width: 22),
-                        rail!,
-                      ],
-                    ),
+                    child: main,
                   )
                 else
                   main,

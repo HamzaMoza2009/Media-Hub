@@ -423,6 +423,9 @@ class TopBar extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
+              // Ask lives here now, so the bar carries one tab fewer.
+              IconBtn(icon: 'sparkle', onTap: () => state.go('/assistant')),
+              const SizedBox(width: 8),
               IconBtn(
                 icon: 'bell',
                 dot: !state.notifRead,

@@ -287,7 +287,6 @@ class AppState extends ChangeNotifier {
       return const [
         NavItem(path: '/course', label: 'Course', icon: 'play'),
         NavItem(path: '/status', label: 'Status', icon: 'file'),
-        NavItem(path: '/assistant', label: 'Ask', icon: 'sparkle'),
       ];
     }
     final base = <NavItem>[
@@ -305,7 +304,6 @@ class AppState extends ChangeNotifier {
     if (u.role == 'lead') {
       base.add(const NavItem(path: '/team', label: 'Team', icon: 'users'));
     }
-    base.add(const NavItem(path: '/assistant', label: 'Ask', icon: 'sparkle'));
     return base.length > 5 ? base.sublist(0, 5) : base;
   }
 
