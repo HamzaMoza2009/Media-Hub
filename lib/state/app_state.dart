@@ -263,7 +263,15 @@ class AppState extends ChangeNotifier {
           ? tasks
           : tasks.where((t) => t.team == team).toList();
     }
-    return tasks.where((t) => t.team == u.team).toList();
+    final teamTasks = tasks.where((t) => t.team == u.team);
+    if (u.role == 'lead') return teamTasks.toList();
+    // A member works their own tasks and picks from the open pool. Another
+    // member's task is theirs, so it stays out of this member's list, counts
+    // and home screen. Work they delivered and that now sits in review is
+    // still theirs, because it is still assigned to them.
+    return teamTasks
+        .where((t) => t.assignee == u.id || (t.assignee == null && t.status != 'done'))
+        .toList();
   }
 
   List<NavItem> navFor(Person? u) {
