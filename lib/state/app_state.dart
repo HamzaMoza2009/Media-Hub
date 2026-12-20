@@ -274,6 +274,13 @@ class AppState extends ChangeNotifier {
         .toList();
   }
 
+  int get courseDone {
+    final mods = Seed.course.modules;
+    return mods.where((m) => m.done || (course[m.n] ?? false)).length;
+  }
+
+  bool get courseComplete => courseDone >= Seed.course.modules.length;
+
   List<NavItem> navFor(Person? u) {
     if (u == null) return const [];
     if (u.role == 'guest') {
@@ -379,6 +386,10 @@ class AppState extends ChangeNotifier {
     var target = path;
     if (!canVisit(target)) {
       target = (user != null && user!.role == 'guest') ? '/course' : '/home';
+    }
+    // A guest applies only once every module is done.
+    if (target == '/apply' && user?.role == 'guest' && !courseComplete) {
+      target = '/course';
     }
     route = target;
     closeOverlays();

@@ -76,7 +76,9 @@ class ApplyScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        'You finished Media Team Foundations. Pick the team you want to join and tell Miss Maha why.',
+                        state.courseComplete
+                            ? 'You finished Media Team Foundations. Pick the team you want to join and tell Miss Maha why.'
+                            : 'Pick the team you want to join and tell Miss Maha why.',
                         style: sans(13.5, lh: 1.55, color: tok.muted),
                       ),
                       field(

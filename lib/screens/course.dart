@@ -15,7 +15,8 @@ class CourseScreen extends StatelessWidget {
     final tok = MhTheme.colors(context);
     final isDesktop = MhTheme.of(context).isDesktop;
     final mods = Seed.course.modules;
-    final done = mods.where((m) => m.done || (state.course[m.n] ?? false)).length;
+    final done = state.courseDone;
+    final complete = state.courseComplete;
     final pct = ((done / mods.length) * 100).round();
 
     return SingleChildScrollView(
@@ -88,11 +89,13 @@ class CourseScreen extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text('$done of ${mods.length} modules', style: sans(13, weight: 600, color: tok.text)),
-                                  const SizedBox(height: 3),
-                                  Text(
-                                    'Finish the course to unlock the application.',
-                                    style: sans(11.5, lh: 1.45, color: tok.muted),
-                                  ),
+                                  if (!complete) ...[
+                                    const SizedBox(height: 3),
+                                    Text(
+                                      'Finish the course to unlock the application.',
+                                      style: sans(11.5, lh: 1.45, color: tok.muted),
+                                    ),
+                                  ],
                                 ],
                               ),
                             ),
@@ -106,6 +109,7 @@ class CourseScreen extends StatelessWidget {
                         kind: BtnKind.primary,
                         block: true,
                         height: 46,
+                        enabled: complete,
                         onTap: () => state.go('/apply'),
                       ),
                       const SizedBox(height: 9),

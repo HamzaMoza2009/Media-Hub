@@ -250,6 +250,7 @@ class Btn extends StatelessWidget {
     this.height,
     this.fontSize,
     this.gradient,
+    this.enabled = true,
   });
 
   final String label;
@@ -261,6 +262,7 @@ class Btn extends StatelessWidget {
   final double? height;
   final double? fontSize;
   final Gradient? gradient;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -269,7 +271,14 @@ class Btn extends StatelessWidget {
     final size = fontSize ?? (small ? 12 : 13);
     Color fg = tok.text;
     BoxDecoration deco;
-    if (kind == BtnKind.primary) {
+    if (!enabled) {
+      deco = BoxDecoration(
+        color: tok.dark ? const Color(0x0AFFFFFF) : const Color(0x0A1A121E),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: tok.line),
+      );
+      fg = tok.dim;
+    } else if (kind == BtnKind.primary) {
       deco = gradient == null
           ? tok.primaryButton()
           : BoxDecoration(gradient: gradient, borderRadius: BorderRadius.circular(999));
@@ -292,7 +301,7 @@ class Btn extends StatelessWidget {
       );
     }
     return GestureDetector(
-      onTap: onTap,
+      onTap: enabled ? onTap : null,
       child: Container(
         height: h,
         width: block ? double.infinity : null,

@@ -73,7 +73,7 @@ class StatusScreen extends StatelessWidget {
                                   Text(user.name, style: sans(14, weight: 600, color: tok.text)),
                                   const SizedBox(height: 2),
                                   Text(
-                                    'Graphic Design · Media Team Foundations complete',
+                                    'Graphic Design · Media Team Foundations ${state.courseComplete ? 'complete' : 'in progress'}',
                                     style: sans(11.5, lh: 1.45, color: tok.muted),
                                   ),
                                 ],
