@@ -132,7 +132,7 @@ class Tok {
 
   static const Tok darkTok = Tok(
     dark: true,
-    bg: Color(0xFF07070A),
+    bg: Color(0xFF17171A),
     surface: Color(0xFF0F0F13),
     surface2: Color(0xFF14141A),
     surface3: Color(0xFF1B1B23),
@@ -151,7 +151,7 @@ class Tok {
     teamDesign: Color(0xFFE0336B),
     teamPhoto: Color(0xFF0F9B8E),
     teamEdit: Color(0xFF7C4DD6),
-    cardBg: Color(0xFF0F0F13),
+    cardBg: Color(0xFF1C1C21),
     cardBorder: Color(0x13FFFFFF),
     field: Color(0x0BFFFFFF),
     field2: Color(0x12FFFFFF),
@@ -195,12 +195,13 @@ class Tok {
   /// The page ground: the radial mesh the prototype paints behind everything.
   Decoration ground() {
     if (dark) {
+      // A slow vertical fall from a warm near-black to almost black. The glow
+      // behind the header is drawn on top of this in `_Root`.
       return const BoxDecoration(
-        color: Color(0xFF07070A),
-        gradient: RadialGradient(
-          center: Alignment(0, 1.1),
-          radius: 1.2,
-          colors: [Color(0x1A4F7CFF), Color(0x00000000)],
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF17171A), Color(0xFF0B0B0C)],
         ),
       );
     }

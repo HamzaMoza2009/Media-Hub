@@ -96,6 +96,7 @@ class _Root extends StatelessWidget {
           decoration: tok.ground(),
           child: Stack(
             children: [
+              if (tok.dark) const _HeaderGlow(),
               const Positioned.fill(child: SignInScreen()),
               const _ToastLayer(),
             ],
@@ -109,6 +110,7 @@ class _Root extends StatelessWidget {
         decoration: tok.ground(),
         child: Stack(
           children: [
+            if (tok.dark) const _HeaderGlow(),
             Positioned.fill(
               // The prototype calls window.scrollTo(0, 0) on every navigation,
               // so a fresh key per route keeps each page starting at the top.
@@ -185,6 +187,33 @@ class _ToastLayer extends StatelessWidget {
                   style: sans(12, weight: 500, color: Colors.white),
                 ),
               ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A faint warm glow behind the top of the page, so the header sits in light
+/// rather than on flat black. It never reaches the content further down.
+class _HeaderGlow extends StatelessWidget {
+  const _HeaderGlow();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Positioned(
+      top: -220,
+      left: 0,
+      right: 0,
+      height: 520,
+      child: IgnorePointer(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              center: Alignment(0, 0.55),
+              radius: 0.75,
+              colors: [Color(0x1FFF5A2E), Color(0x00FF5A2E)],
             ),
           ),
         ),
