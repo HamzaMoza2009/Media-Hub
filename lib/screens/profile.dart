@@ -148,11 +148,6 @@ class ProfileScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text('Theme', style: sans(13, weight: 600, color: tok.text)),
-                            const SizedBox(height: 3),
-                            Text(
-                              'Follows your device until you pick one.',
-                              style: sans(11, color: tok.dim),
-                            ),
                           ],
                         ),
                       ),
