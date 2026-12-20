@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../app.dart';
@@ -144,6 +146,13 @@ class TasksScreen extends StatelessWidget {
           headPad: true,
           slivers: [content],
         ),
+        if (state.undoLabel != null)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: isDesktop ? 26 : 92,
+            child: Center(child: _UndoBar(label: state.undoLabel!)),
+          ),
         if (sheetId != null) TaskDetailSheet(taskId: sheetId),
       ],
     );
@@ -236,6 +245,8 @@ class _Chip extends StatelessWidget {
   }
 }
 
+/// A card that moves when swiped: right for the step forward, left to send it
+/// back. A card with nothing to do for this person stays still.
 class _SwipeWrap extends StatefulWidget {
   const _SwipeWrap({required this.task, this.pool = false});
 
@@ -248,21 +259,49 @@ class _SwipeWrap extends StatefulWidget {
 
 class _SwipeWrapState extends State<_SwipeWrap> {
   double _dx = 0;
-  bool _dragging = false;
 
   @override
   Widget build(BuildContext context) {
-    final tok = MhTheme.colors(context);
     final state = AppStateScope.of(context);
-    // Only the team leader moves work with the swipe. A member starts their own
-    // task from the detail, and nobody else can move a task at all.
-    if (state.user?.role != 'lead') {
+    final tok = MhTheme.colors(context);
+    final t = widget.task;
+    final deciding = state.canDecideSwipe(t);
+    final forward = deciding
+        ? 'Approve'
+        : (state.canSubmitSwipe(t) ? 'Submit for review' : null);
+    final back = deciding
+        ? 'Request revision'
+        : (state.canReleaseSwipe(t) ? 'Release' : null);
+
+    if (forward == null && back == null) {
       return Padding(
         padding: const EdgeInsets.only(bottom: 10),
-        child: _TaskCard(task: widget.task, pool: widget.pool),
+        child: _TaskCard(task: t, pool: widget.pool),
       );
     }
-    final opacity = 1 - (_dx.abs() / 620).clamp(0.0, .22);
+
+    final dx = _dx.clamp(-170.0, 170.0).toDouble();
+    final forwardSide = dx >= 0;
+    final label = forwardSide ? forward : back;
+    final tint = forwardSide
+        ? (tok.dark ? const Color(0xFF8EE8B4) : const Color(0xFF0F7A44))
+        : (tok.dark ? const Color(0xFFFFB020) : const Color(0xFF8A5A00));
+    final glow = forwardSide ? const Color(0x332ECC71) : const Color(0x33FFB020);
+
+    void run(String? action) {
+      if (action == null) return;
+      switch (action) {
+        case 'Approve':
+          state.swipeApprove(t.id);
+        case 'Submit for review':
+          state.swipeSubmit(t.id);
+        case 'Release':
+          state.swipeRelease(t.id);
+        case 'Request revision':
+          state.swipeRevision(t.id);
+      }
+    }
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: ClipRRect(
@@ -272,88 +311,55 @@ class _SwipeWrapState extends State<_SwipeWrap> {
             Positioned.fill(
               child: Container(
                 color: tok.dark ? const Color(0xFF0B0B10) : const Color(0xFFE8E2DC),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Opacity(
-                        opacity: _dragging && _dx > 0 ? 1 : 0,
-                        child: Container(
-                          alignment: Alignment.centerLeft,
-                          padding: const EdgeInsets.symmetric(horizontal: 22),
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.centerLeft,
-                              end: Alignment.centerRight,
-                              colors: [
-                                tok.dark ? const Color(0x05FFFFFF) : Colors.transparent,
-                                const Color(0x33FFB020),
-                              ],
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              MhIcon('arrowLeft', size: 15, color: tok.dark ? const Color(0xFFFFD28A) : const Color(0xFF8A5A00)),
-                              const SizedBox(width: 8),
-                              Text('MOVE BACK', style: sans(11, weight: 700, em: .08, color: tok.dark ? const Color(0xFFFFD28A) : const Color(0xFF8A5A00))),
-                            ],
-                          ),
+                child: Align(
+                  alignment: forwardSide ? Alignment.centerLeft : Alignment.centerRight,
+                  child: Opacity(
+                    opacity: dx.abs() < 6 ? 0 : 1,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 22),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: forwardSide ? Alignment.centerLeft : Alignment.centerRight,
+                          end: forwardSide ? Alignment.centerRight : Alignment.centerLeft,
+                          colors: [
+                            tok.dark ? const Color(0x05FFFFFF) : Colors.transparent,
+                            glow,
+                          ],
                         ),
                       ),
-                    ),
-                    Expanded(
-                      child: Opacity(
-                        opacity: _dragging && _dx < 0 ? 1 : 0,
-                        child: Container(
-                          alignment: Alignment.centerRight,
-                          padding: const EdgeInsets.symmetric(horizontal: 22),
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.centerLeft,
-                              end: Alignment.centerRight,
-                              colors: [
-                                const Color(0x3337D67A),
-                                tok.dark ? const Color(0x05FFFFFF) : Colors.transparent,
-                              ],
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              Text('MOVE FORWARD', style: sans(11, weight: 700, em: .08, color: tok.dark ? const Color(0xFF8EE8B4) : const Color(0xFF0F7A44))),
-                              const SizedBox(width: 8),
-                              MhIcon('arrowRight', size: 15, color: tok.dark ? const Color(0xFF8EE8B4) : const Color(0xFF0F7A44)),
-                            ],
-                          ),
-                        ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (forwardSide) ...[
+                            Text(label ?? '', style: sans(11, weight: 700, em: .08, color: tint)),
+                            const SizedBox(width: 8),
+                            MhIcon('arrowRight', size: 15, color: tint),
+                          ] else ...[
+                            MhIcon('arrowLeft', size: 15, color: tint),
+                            const SizedBox(width: 8),
+                            Text(label ?? '', style: sans(11, weight: 700, em: .08, color: tint)),
+                          ],
+                        ],
                       ),
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
             Transform.translate(
-              offset: Offset(_dx.clamp(-150.0, 150.0).toDouble(), 0),
-              child: Opacity(
-                opacity: opacity,
-                child: GestureDetector(
-                  onHorizontalDragStart: (_) => setState(() => _dragging = true),
-                  onHorizontalDragUpdate: (details) => setState(() => _dx += details.delta.dx),
-                  onHorizontalDragEnd: (_) {
-                    final dx = _dx;
-                    setState(() {
-                      _dragging = false;
-                      _dx = 0;
-                    });
-                    if (dx.abs() > 70) {
-                      if (dx < 0) {
-                        state.moveForward(widget.task.id);
-                      } else {
-                        state.moveBack(widget.task.id);
-                      }
-                    }
-                  },
-                  child: _TaskCard(task: widget.task, pool: widget.pool),
-                ),
+              offset: Offset(dx, 0),
+              child: GestureDetector(
+                onHorizontalDragUpdate: (details) => setState(() => _dx += details.delta.dx),
+                onHorizontalDragEnd: (_) {
+                  final moved = _dx;
+                  setState(() => _dx = 0);
+                  if (moved > 70) {
+                    run(forward);
+                  } else if (moved < -70) {
+                    run(back);
+                  }
+                },
+                child: _TaskCard(task: t, pool: widget.pool),
               ),
             ),
           ],
@@ -647,6 +653,76 @@ class _LeaderStrip extends StatelessWidget {
             ),
             if (t != queue.last) const SizedBox(height: 10),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The few seconds after a swipe in which it can still be taken back.
+class _UndoBar extends StatefulWidget {
+  const _UndoBar({required this.label});
+
+  final String label;
+
+  @override
+  State<_UndoBar> createState() => _UndoBarState();
+}
+
+class _UndoBarState extends State<_UndoBar> {
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _arm();
+  }
+
+  @override
+  void didUpdateWidget(covariant _UndoBar old) {
+    super.didUpdateWidget(old);
+    if (old.label != widget.label) _arm();
+  }
+
+  void _arm() {
+    _timer?.cancel();
+    _timer = Timer(const Duration(seconds: 5), () {
+      if (mounted) AppStateScope.of(context).clearUndo();
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppStateScope.of(context);
+    final tok = MhTheme.colors(context);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+      decoration: BoxDecoration(
+        color: tok.dark ? const Color(0xFF1C1C21) : Colors.white,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: tok.line),
+        boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 24, offset: Offset(0, 10))],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(widget.label, style: sans(12.5, weight: 600, color: tok.text)),
+          const SizedBox(width: 12),
+          GestureDetector(
+            onTap: state.undoLast,
+            child: Container(
+              height: 30,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(color: tok.text, borderRadius: BorderRadius.circular(999)),
+              child: Center(child: Text('Undo', style: sans(11.5, weight: 650, color: tok.bg))),
+            ),
+          ),
         ],
       ),
     );

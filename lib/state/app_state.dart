@@ -496,7 +496,7 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void releaseTask(String id) {
+  void releaseTask(String id, {bool navigate = true}) {
     final t = task(id);
     final u = user;
     if (t == null || u == null) return;
@@ -511,7 +511,7 @@ class AppState extends ChangeNotifier {
     t.assignee = null;
     _syncTree(t);
     toast('Released to the open pool');
-    go('/tasks');
+    if (navigate) go('/tasks');
   }
 
   void toggleComplete(String id) {
@@ -622,8 +622,13 @@ class AppState extends ChangeNotifier {
   /// lives in the overlay host so it never leaves the app's own styling.
   String? revisionTaskId;
 
-  void openRevisionNote(String id) {
+  /// True when the note is Miss Maha's final-gate feedback rather than the team
+  /// leader's. Same sheet, same statuses, different decision behind it.
+  bool revisionFinal = false;
+
+  void openRevisionNote(String id, {bool finalStage = false}) {
     revisionTaskId = id;
+    revisionFinal = finalStage;
     notifyListeners();
   }
 
@@ -640,7 +645,12 @@ class AppState extends ChangeNotifier {
       return;
     }
     revisionTaskId = null;
-    leaderDecide(id, false, note: note.trim());
+    if (revisionFinal) {
+      revisionFinal = false;
+      finalDecide(id, false, note: note.trim());
+    } else {
+      leaderDecide(id, false, note: note.trim());
+    }
   }
 
   void openCompose() {
@@ -1079,6 +1089,93 @@ class AppState extends ChangeNotifier {
     libTab = value;
     cat = 'All';
     query = '';
+    notifyListeners();
+  }
+
+  // ---------------- card swipes ----------------
+  // Same transitions as the buttons, so a swipe can never put a task in a
+  // state a button could not. Nothing is final until the undo lapses.
+  bool canSubmitSwipe(Task t) =>
+      user != null && !t.isTree && t.assignee == user!.id && t.status == 'progress';
+
+  bool canReleaseSwipe(Task t) =>
+      user != null && !t.isTree && t.assignee == user!.id && t.status != 'done';
+
+  bool canDecideSwipe(Task t) =>
+      (user?.role == 'lead' && t.leaderStatus == 'pending' && t.status == 'review') ||
+      (user?.role == 'admin' && t.finalStatus == 'awaiting' && t.status == 'review');
+
+  Map<String, Object?>? _undo;
+  String? undoLabel;
+
+  void _snapshot(Task t, String label) {
+    _undo = {
+      'id': t.id,
+      'status': t.status,
+      'assignee': t.assignee,
+      'leaderStatus': t.leaderStatus,
+      'finalStatus': t.finalStatus,
+      'versions': t.versions,
+      'submitted': t.submitted,
+    };
+    undoLabel = label;
+  }
+
+  void swipeSubmit(String id) {
+    final t = task(id);
+    if (t == null || !canSubmitSwipe(t)) return;
+    _snapshot(t, 'Sent for review');
+    submitForReview(id);
+    notifyListeners();
+  }
+
+  void swipeRelease(String id) {
+    final t = task(id);
+    if (t == null || !canReleaseSwipe(t)) return;
+    _snapshot(t, 'Released to the pool');
+    releaseTask(id, navigate: false);
+  }
+
+  void swipeApprove(String id) {
+    final t = task(id);
+    if (t == null || !canDecideSwipe(t)) return;
+    _snapshot(t, 'Approved');
+    if (user?.role == 'admin') {
+      finalDecide(id, true);
+    } else {
+      leaderDecide(id, true);
+    }
+  }
+
+  void swipeRevision(String id) {
+    final t = task(id);
+    if (t == null || !canDecideSwipe(t)) return;
+    openRevisionNote(id, finalStage: user?.role == 'admin');
+  }
+
+  void undoLast() {
+    final snap = _undo;
+    if (snap == null) return;
+    final t = task(snap['id'] as String);
+    _undo = null;
+    undoLabel = null;
+    if (t != null) {
+      t.status = snap['status'] as String;
+      t.assignee = snap['assignee'] as String?;
+      t.leaderStatus = snap['leaderStatus'] as String;
+      t.finalStatus = snap['finalStatus'] as String;
+      t.versions = snap['versions'] as int;
+      t.submitted = snap['submitted'] as String;
+      _syncTree(t);
+      toast('Undone');
+    }
+    notifyListeners();
+  }
+
+  void clearUndo() {
+    if (_undo == null) return;
+    _undo = null;
+    undoLabel = null;
     notifyListeners();
   }
 
