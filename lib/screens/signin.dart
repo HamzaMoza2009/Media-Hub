@@ -22,14 +22,6 @@ class SignInScreen extends StatelessWidget {
         const Kicker('School media team'),
         const SizedBox(height: 14),
         const _GradientHeadline(),
-        const SizedBox(height: 14),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 300),
-          child: Text(
-            'Tasks, footage and the shared asset library for the photo, design and editing crew.',
-            style: sans(13, lh: 1.55, color: tok.muted),
-          ),
-        ),
       ],
     );
 
