@@ -92,13 +92,6 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 10),
-            Text(
-              canPickTeam
-                  ? 'Normal or Tree, a priority and a deadline. It goes to the open pool for the department you pick.'
-                  : 'Normal or Tree, a priority and a deadline. It goes to your team\u2019s open pool.',
-              style: sans(12.5, lh: 1.5, color: tok.muted),
-            ),
             const SizedBox(height: 18),
             _Card(
               child: Column(
@@ -146,7 +139,6 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
                           selected: draft.type == 'normal',
                           icon: 'file',
                           title: 'Normal task',
-                          desc: 'One job with one owner and one status.',
                           onTap: () => setState(() => draft.type = 'normal'),
                         ),
                       ),
@@ -156,7 +148,6 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
                           selected: draft.type == 'tree',
                           icon: 'tasks',
                           title: 'Tree task',
-                          desc: 'A big job that splits into subtasks across teams.',
                           onTap: () => setState(() => draft.type = 'tree'),
                         ),
                       ),
@@ -204,12 +195,7 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    if (_subtasks.isEmpty)
-                      Text(
-                        'This task gets a progress bar and holds subtasks. Add the first one here.',
-                        style: sans(11.5, lh: 1.45, color: tok.dim),
-                      )
-                    else
+                    if (_subtasks.isNotEmpty)
                       for (var i = 0; i < _subtasks.length; i++) ...[
                         Row(
                           children: [
@@ -417,11 +403,7 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
                           'Goes to the $teamName open pool, unowned',
                           style: sans(12.5, weight: 600, color: tok.text),
                         ),
-                        const SizedBox(height: 3),
-                        Text(
-                          'Anyone on $teamName can claim it. It is not assigned to a leader or a member until someone picks it up.',
-                          style: sans(11.5, lh: 1.5, color: tok.muted),
-                        ),
+
                       ],
                     ),
                   ),
@@ -517,14 +499,12 @@ class _TypeCard extends StatelessWidget {
     required this.selected,
     required this.icon,
     required this.title,
-    required this.desc,
     required this.onTap,
   });
 
   final bool selected;
   final String icon;
   final String title;
-  final String desc;
   final VoidCallback onTap;
 
   @override
@@ -571,8 +551,6 @@ class _TypeCard extends StatelessWidget {
             ),
             const SizedBox(height: 9),
             Text(title, style: sans(12.5, weight: 650, color: tok.text)),
-            const SizedBox(height: 3),
-            Text(desc, style: sans(11, lh: 1.4, color: tok.muted)),
           ],
         ),
       ),
