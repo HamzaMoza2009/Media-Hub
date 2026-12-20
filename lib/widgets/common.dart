@@ -495,14 +495,14 @@ class EmptyState extends StatelessWidget {
     super.key,
     required this.icon,
     required this.title,
-    required this.desc,
+    this.desc,
     this.actionLabel,
     this.onAction,
   });
 
   final String icon;
   final String title;
-  final String desc;
+  final String? desc;
   final String? actionLabel;
   final VoidCallback? onAction;
 
@@ -530,11 +530,13 @@ class EmptyState extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Text(title, style: sans(14.5, weight: 600, em: -.01, color: tok.text)),
-          const SizedBox(height: 6),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 250),
-            child: Text(desc, textAlign: TextAlign.center, style: sans(12.5, lh: 1.5, color: tok.dim)),
-          ),
+          if (desc != null) ...[
+            const SizedBox(height: 6),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 250),
+              child: Text(desc!, textAlign: TextAlign.center, style: sans(12.5, lh: 1.5, color: tok.dim)),
+            ),
+          ],
           if (actionLabel != null) ...[
             const SizedBox(height: 16),
             Btn(label: actionLabel!, small: true, onTap: onAction),

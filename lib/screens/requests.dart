@@ -62,11 +62,6 @@ class _RequestsScreenState extends State<RequestsScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 10),
-            Text(
-              'Work that passed team leader review, and students asking to join. Only you give the final approval.',
-              style: sans(12.5, lh: 1.5, color: tok.muted),
-            ),
             const SizedBox(height: 16),
             _Seg(
               items: [
@@ -97,8 +92,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
                 const EmptyState(
                   icon: 'check',
                   title: 'Nothing waiting here',
-                  desc:
-                      'When a team leader approves a submission it lands in this queue for your final call.',
+
                 )
               else
                 for (final t in queue)
@@ -561,13 +555,7 @@ class _ReviewCardState extends State<_ReviewCard> {
               const SizedBox(height: 10),
               _Block(label: 'Your note', text: t.finalNote, accent: true),
             ],
-            const SizedBox(height: 10),
-            Text(
-              revision
-                  ? 'Back with ${leader.firstName}, the team leader. They either send it to ${member.firstName} with your note or release it to the pool. It returns here once they approve it again.'
-                  : 'Approved and marked done. It stays in the archive below the task list.',
-              style: sans(11, lh: 1.5, color: tok.dim),
-            ),
+
           ],
         ],
       ),
