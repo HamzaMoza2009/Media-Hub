@@ -37,16 +37,19 @@ class TasksScreen extends StatelessWidget {
     };
     final overdue = all.where((t) => t.deadline.startsWith('Overdue')).length;
     final today = all.where((t) => t.deadline == 'Today').length;
-    final pool = list.where((t) => t.assignee == null && t.status != 'done').toList();
-    final owned = list.where((t) => t.assignee != null).toList();
+    // Nobody can claim a tree, so a tree waiting on review is not pool work: it
+    // sits in the In review lane until Miss Maha's final approval lands.
+    bool inReview(Task t) => t.isTree && (t.status == 'review' || t.finalStatus == 'awaiting');
+    final pool = list.where((t) => t.assignee == null && t.status != 'done' && !inReview(t)).toList();
+    final laned = list.where((t) => t.assignee != null || inReview(t)).toList();
     final lanes = <List<Object>>[
       for (final entry in [
         ['progress', 'In progress'],
         ['review', 'In review'],
         ['done', 'Done'],
       ])
-        if (owned.where((t) => t.status == entry[0]).isNotEmpty)
-          [entry[0], entry[1], owned.where((t) => t.status == entry[0]).toList()],
+        if (laned.where((t) => t.status == entry[0]).isNotEmpty)
+          [entry[0], entry[1], laned.where((t) => t.status == entry[0]).toList()],
     ];
 
     // The mobile route `/tasks/<id>` shows the list with the detail sheet on top.
