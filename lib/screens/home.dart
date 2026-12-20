@@ -5,7 +5,6 @@ import '../data/models.dart';
 import '../data/seed.dart';
 import '../theme/tokens.dart';
 import '../widgets/common.dart';
-import '../widgets/icons.dart';
 import 'admin.dart';
 import 'course.dart';
 
@@ -36,9 +35,6 @@ class _MemberHome extends StatelessWidget {
     final mine = scope.where((t) => t.assignee == user.id || t.subtasks.any((s) => s.assignee == user.id)).toList();
     final base = user.role == 'lead' ? scope : (mine.isNotEmpty ? mine : scope);
     final open = base.where((t) => t.status != 'done').toList();
-    int rank(Task t) => t.deadline.startsWith('Overdue') ? 0 : (t.status == 'review' ? 1 : (t.status == 'progress' ? 2 : 3));
-    final sorted = List<Task>.of(open)..sort((a, b) => rank(a).compareTo(rank(b)));
-    final rows = sorted.take(4).toList();
     final overdue = scope.where((t) => t.deadline.startsWith('Overdue')).toList();
     final today = scope.where((t) => t.deadline == 'Today').toList();
     final doneWeek = scope.where((t) => t.status == 'done').length;
@@ -47,9 +43,13 @@ class _MemberHome extends StatelessWidget {
       ...scope.where((t) => !t.isTree && t.image != null && t.status != 'done'),
     ].take(4).toList();
     final hero = producing.isNotEmpty ? producing.first : (scope.isNotEmpty ? scope.first : null);
-    final rest = producing.skip(1).toList();
-    final next = sorted.isNotEmpty ? sorted.first : null;
     final progress = hero == null ? null : state.progressOf(hero);
+    // The three things that make today today, each task once.
+    final needsToday = <Task>[];
+    for (final t in [...overdue, ...today, ...scope.where((t) => t.status == 'review')]) {
+      if (!needsToday.any((x) => x.id == t.id)) needsToday.add(t);
+    }
+    final cards = open.take(4).toList();
 
     final header = Padding(
       padding: EdgeInsets.fromLTRB(isDesktop ? 30 : 18, 2, isDesktop ? 30 : 18, 16),
@@ -86,42 +86,35 @@ class _MemberHome extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (hero != null) _Hero(hero: hero, progress: progress),
-        if (hero != null) _Overlap(hero: hero, progress: progress),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: isDesktop ? 0 : 18),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _Mosaic(
-                open: open.length,
-                overdue: overdue.length,
-                done: doneWeek,
-                today: today.length,
-                rows: rows,
-                next: next,
-                lead: user.role == 'lead',
-                onOpenTasks: () => state.go('/tasks'),
-                onOpenNext: () => state.go(next == null ? '/tasks' : '/tasks/${next.id}'),
-                overdueTitle: overdue.isEmpty ? null : overdue.first.shortTitle,
+              const SizedBox(height: 16),
+              Text(
+                '${open.length} open · ${overdue.length} overdue · ${today.length} due today · $doneWeek done',
+                style: sans(12.5, em: -.01, color: tok.muted),
               ),
-              SecHead(
-                num: '01',
-                label: 'In production',
-                link: 'All',
-                onLink: () => state.go('/tasks'),
-              ),
-              if (rest.isEmpty)
-                const SizedBox.shrink()
-              else
-                _ShootGrid(tasks: rest),
-              SecHead(
-                num: '02',
-                label: user.role == 'lead' ? 'My team' : 'My tasks',
-                link: '${open.length} open',
-                onLink: () => state.go('/tasks'),
-              ),
-              for (final t in rows)
-                _TaskRow(task: t, onOpen: () => state.go('/tasks/${t.id}'), onComplete: () => state.toggleComplete(t.id)),
+              if (needsToday.isNotEmpty) ...[
+                SecHead(
+                  num: '01',
+                  label: 'Needs you today',
+                  link: 'All',
+                  onLink: () => state.go('/tasks'),
+                ),
+                for (final t in needsToday.take(4))
+                  _NeedRow(task: t, onOpen: () => state.go('/tasks/${t.id}')),
+              ],
+              if (cards.isNotEmpty) ...[
+                SecHead(
+                  num: '02',
+                  label: 'Your work',
+                  link: '${open.length} open',
+                  onLink: () => state.go('/tasks'),
+                ),
+                _ShootGrid(tasks: cards),
+              ],
             ],
           ),
         ),
@@ -134,7 +127,6 @@ class _MemberHome extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _RailDeadlines(rows: rows, onOpen: (t) => state.go('/tasks/${t.id}')),
                 Btn(label: 'Ask the assistant', icon: 'sparkle', block: true, onTap: () => state.go('/assistant')),
               ],
             ),
@@ -194,7 +186,7 @@ class _Hero extends StatelessWidget {
         // overhaul.css wins over screens.css here: 360 light / 320 dark on
         // desktop, 260 light / 320 dark on phones, and the radius follows the
         // same theme split.
-        height: isDesktop ? (tok.dark ? 320 : 360) : (tok.dark ? 320 : 260),
+        height: isDesktop ? (tok.dark ? 220 : 240) : (tok.dark ? 200 : 180),
         margin: isDesktop ? const EdgeInsets.only(top: 4) : EdgeInsets.zero,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(isDesktop ? (tok.dark ? 34 : 28) : 30),
@@ -234,7 +226,7 @@ class _Hero extends StatelessWidget {
               Positioned(
                 left: 20,
                 right: 20,
-                bottom: 56,
+                bottom: 22,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -247,10 +239,10 @@ class _Hero extends StatelessWidget {
                         ],
                       ],
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 10),
                     RichText(
                       text: TextSpan(
-                        style: display(30, weight: 700, em: -.035, lh: 1.02, color: Colors.white),
+                        style: display(26, weight: 700, em: -.035, lh: 1.02, color: Colors.white),
                         children: [
                           TextSpan(text: bits.join(' ')),
                           if (lastWord.isNotEmpty)
@@ -319,334 +311,6 @@ class _EdChip extends StatelessWidget {
           Text(label.toUpperCase(), style: sans(9, weight: 700, em: .13, color: Colors.white)),
         ],
       ),
-    );
-  }
-}
-
-class _Overlap extends StatelessWidget {
-  const _Overlap({required this.hero, required this.progress});
-
-  final Task hero;
-  final Progress? progress;
-
-  @override
-  Widget build(BuildContext context) {
-    final state = AppStateScope.of(context);
-    final tok = MhTheme.colors(context);
-    return Container(
-      margin: const EdgeInsets.only(top: 12),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
-        color: tok.dark ? const Color(0xFF14141A) : tok.surface,
-        borderRadius: BorderRadius.circular(R.card),
-        border: Border.all(color: tok.dark ? const Color(0x1AFFFFFF) : tok.line),
-        boxShadow: tok.shadow1,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                RichText(
-                  text: TextSpan(
-                    style: sans(13, weight: 550, color: tok.text),
-                    children: [
-                      TextSpan(
-                        text: progress == null
-                            ? 'Production in progress'
-                            : '${progress!.done}/${progress!.total} subtasks done',
-                      ),
-                      TextSpan(
-                        text: ' · ${hero.shortTitle}',
-                        style: sans(13, weight: 450, color: tok.muted),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 8),
-                ProgressBar(pct: (progress?.pct ?? 40).toDouble(), height: 6),
-              ],
-            ),
-          ),
-          const SizedBox(width: 14),
-          GestureDetector(
-            onTap: () => state.go('/tasks'),
-            child: Container(
-              height: 34,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              decoration: BoxDecoration(color: tok.text, borderRadius: BorderRadius.circular(999)),
-              child: Row(
-                children: [
-                  Text('Open', style: sans(11.5, weight: 650, color: tok.bg)),
-                  const SizedBox(width: 5),
-                  MhIcon('chevR', size: 12, color: tok.bg),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Mosaic extends StatelessWidget {
-  const _Mosaic({
-    required this.open,
-    required this.overdue,
-    required this.done,
-    required this.today,
-    required this.rows,
-    required this.next,
-    required this.lead,
-    required this.onOpenTasks,
-    required this.onOpenNext,
-    this.overdueTitle,
-  });
-
-  final int open;
-  final int overdue;
-  final int done;
-  final int today;
-  final List<Task> rows;
-  final Task? next;
-  final bool lead;
-  final VoidCallback onOpenTasks;
-  final VoidCallback onOpenNext;
-  final String? overdueTitle;
-
-  @override
-  Widget build(BuildContext context) {
-    final tok = MhTheme.colors(context);
-    final isDesktop = MhTheme.of(context).isDesktop;
-    const gap = 10.0;
-    // screens.css / overhaul.css / fixes.css: phones get two 110px rows with
-    // "a a b b" / "a a c d" and the deadline strip hidden (m-e display:none);
-    // desktop adds the full-width strip as a third 84px row.
-    final rowHeights = isDesktop ? [104.0, 104.0, 84.0] : [110.0, 110.0];
-    // The prototype switches grid shape on the window width: four columns with
-    // half-width lead tiles on phones and from 1180px up (overhaul.css), six
-    // columns with three-column lead tiles between 1000 and 1179 (screens.css).
-    final viewportWidth = MediaQuery.sizeOf(context).width;
-    final fourCol = !isDesktop || viewportWidth >= 1180;
-    final cols = fourCol ? 4 : 6;
-    final spanLead = fourCol ? 2 : 3;
-    final spanToday = fourCol ? 1 : 2;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        final col = (width - gap * (cols - 1)) / cols;
-        final totalHeight = rowHeights.reduce((a, b) => a + b) + gap * (rowHeights.length - 1);
-        double x(int c) => c * (col + gap);
-        return SizedBox(
-          height: totalHeight,
-          child: Stack(
-            children: [
-              Positioned(
-                left: 0,
-                top: 0,
-                width: col * spanLead + gap * (spanLead - 1),
-                height: rowHeights[0] * 2 + gap,
-                child: _Tile(
-                  gradient: tok.mosaicA,
-                  shadow: const [BoxShadow(color: Color(0x42FF4F7D), blurRadius: 36, offset: Offset(0, 16))],
-                  foreground: Colors.white,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text('$open', style: display(56, weight: 700, em: -.05, lh: .86, color: Colors.white)),
-                                const SizedBox(height: 8),
-                                Text(
-                                  (lead ? 'Team open' : 'My tasks').toUpperCase(),
-                                  style: sans(11, weight: 700, em: .1, color: const Color(0xD9FFFFFF)),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const MhIcon('tasks', size: 18, color: Color(0xB3FFFFFF)),
-                        ],
-                      ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          for (final t in rows.take(3))
-                            Padding(
-                              padding: const EdgeInsets.only(top: 3),
-                              child: Row(
-                                children: [
-                                  Container(width: 3, height: 3, decoration: const BoxDecoration(color: Color(0xB3FFFFFF), shape: BoxShape.circle)),
-                                  const SizedBox(width: 6),
-                                  Expanded(
-                                    child: Text(
-                                      t.shortTitle,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: sans(11, color: const Color(0xE6FFFFFF)),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              Positioned(
-                left: x(spanLead),
-                top: 0,
-                width: col * spanLead + gap * (spanLead - 1),
-                height: rowHeights[0],
-                child: _Tile(
-                  gradient: tok.mosaicB,
-                  shadow: const [BoxShadow(color: Color(0x3DFF2D55), blurRadius: 36, offset: Offset(0, 16))],
-                  foreground: Colors.white,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text('$overdue', style: display(34, weight: 700, em: -.05, lh: .92, color: Colors.white)),
-                                const SizedBox(height: 8),
-                                Text('OVERDUE', style: sans(10, weight: 700, em: .1, color: const Color(0xD9FFFFFF))),
-                              ],
-                            ),
-                          ),
-                          const MhIcon('clock', size: 18, color: Color(0xB3FFFFFF)),
-                        ],
-                      ),
-                      if (overdueTitle != null)
-                        Text(
-                          overdueTitle!,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: sans(11, color: const Color(0xE6FFFFFF)),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-              Positioned(
-                left: x(spanLead),
-                top: rowHeights[0] + gap,
-                width: col,
-                height: rowHeights[1],
-                child: _Tile(
-                  color: tok.mosaicC,
-                  border: tok.mosaicCBorder,
-                  foreground: tok.text,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Text('$done', style: display(30, weight: 700, em: -.05, lh: .86, color: tok.text)),
-                      const SizedBox(height: 8),
-                      Text('DONE', style: sans(8.5, weight: 700, em: .13, color: tok.muted)),
-                    ],
-                  ),
-                ),
-              ),
-              Positioned(
-                left: x(spanLead + 1),
-                top: rowHeights[0] + gap,
-                width: col * spanToday + gap * (spanToday - 1),
-                height: rowHeights[1],
-                child: _Tile(
-                  gradient: tok.mosaicD,
-                  shadow: const [BoxShadow(color: Color(0x3D4F7CFF), blurRadius: 36, offset: Offset(0, 16))],
-                  foreground: Colors.white,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Text('$today', style: display(30, weight: 700, em: -.05, lh: .86, color: Colors.white)),
-                      const SizedBox(height: 8),
-                      Text('TODAY', style: sans(8.5, weight: 700, em: .13, color: const Color(0xD9FFFFFF))),
-                    ],
-                  ),
-                ),
-              ),
-              if (isDesktop)
-                Positioned(
-                  left: 0,
-                  top: rowHeights[0] * 2 + gap * 2,
-                  width: width,
-                  height: rowHeights[2],
-                  child: GestureDetector(
-                    onTap: onOpenNext,
-                    child: _Tile(
-                      color: tok.mosaicE,
-                      border: tok.mosaicCBorder,
-                      foreground: tok.text,
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Row(
-                        children: [
-                          Text('NEXT DEADLINE', style: sans(8.5, weight: 700, em: .13, color: tok.muted)),
-                          const Spacer(),
-                          Text(
-                            next == null ? 'Nothing scheduled' : '${next!.shortTitle} · ${next!.deadline}',
-                            style: sans(12, weight: 600, color: tok.text),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _Tile extends StatelessWidget {
-  const _Tile({
-    required this.child,
-    required this.foreground,
-    this.gradient,
-    this.color,
-    this.border,
-    this.shadow,
-    this.padding = const EdgeInsets.all(14),
-  });
-
-  final Widget child;
-  final Color foreground;
-  final Gradient? gradient;
-  final Color? color;
-  final Color? border;
-  final List<BoxShadow>? shadow;
-  final EdgeInsets padding;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: padding,
-      decoration: BoxDecoration(
-        gradient: gradient,
-        color: gradient == null ? color : null,
-        borderRadius: BorderRadius.circular(24),
-        border: border == null ? null : Border.all(color: border!),
-        boxShadow: shadow,
-      ),
-      child: child,
     );
   }
 }
@@ -784,126 +448,47 @@ class _ShootCard extends StatelessWidget {
   }
 }
 
-class _TaskRow extends StatelessWidget {
-  const _TaskRow({required this.task, required this.onOpen, required this.onComplete});
+/// One thing that needs the person today: what it is, when it is due, and where
+/// it stands.
+class _NeedRow extends StatelessWidget {
+  const _NeedRow({required this.task, required this.onOpen});
 
   final Task task;
   final VoidCallback onOpen;
-  final VoidCallback onComplete;
 
   @override
   Widget build(BuildContext context) {
-    final state = AppStateScope.of(context);
     final tok = MhTheme.colors(context);
-    final progress = state.progressOf(task);
     final late = task.deadline.startsWith('Overdue');
     return GestureDetector(
       onTap: onOpen,
       child: Container(
         margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: tok.dark ? const Color(0x09FFFFFF) : Colors.white,
+          color: tok.dark ? const Color(0x0DFFFFFF) : Colors.white,
           borderRadius: BorderRadius.circular(R.card),
-          border: Border.all(color: tok.dark ? const Color(0x14FFFFFF) : tok.line),
-          boxShadow: tok.dark ? null : tok.shadow1,
+          border: Border.all(color: tok.dark ? const Color(0x1AFFFFFF) : tok.line),
         ),
         child: Row(
           children: [
-            GestureDetector(
-              onTap: onComplete,
-              child: Container(
-                width: 20,
-                height: 20,
-                decoration: BoxDecoration(
-                  color: task.status == 'done' ? tok.ok : Colors.transparent,
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: task.status == 'done' ? tok.ok : const Color(0x33FFFFFF), width: 1.5),
-                ),
-                child: task.status == 'done'
-                    ? const Center(child: MhIcon('check', size: 11, color: Color(0xFF08130C)))
-                    : null,
-              ),
-            ),
+            Container(width: 4, height: 26, decoration: BoxDecoration(color: tok.team(task.team), borderRadius: BorderRadius.circular(2))),
             const SizedBox(width: 12),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    task.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: sans(13.5, weight: 600, em: -.01, color: tok.text),
-                  ),
-                  const SizedBox(height: 5),
-                  Row(
-                    children: [
-                      TeamTag(task.team),
-                      const SizedBox(width: 7),
-                      Container(width: 2, height: 2, decoration: BoxDecoration(color: tok.dim, shape: BoxShape.circle)),
-                      const SizedBox(width: 7),
-                      Text(progress == null ? 'Normal' : '${progress.done} of ${progress.total} subtasks', style: sans(11, color: tok.dim)),
-                    ],
-                  ),
-                ],
+              child: Text(
+                task.shortTitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: sans(13.5, weight: 600, em: -.01, color: tok.text),
               ),
             ),
             const SizedBox(width: 10),
-            Text(task.deadline, style: sans(11, color: late ? const Color(0xFFFF7A5C) : tok.muted)),
+            Text(task.deadline, style: sans(11.5, color: late ? const Color(0xFFFF7A5C) : tok.muted)),
+            const SizedBox(width: 10),
+            StatusPill(task.status),
           ],
         ),
       ),
     );
   }
 }
-
-class _RailDeadlines extends StatelessWidget {
-  const _RailDeadlines({required this.rows, required this.onOpen});
-
-  final List<Task> rows;
-  final void Function(Task) onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    final tok = MhTheme.colors(context);
-    return Container(
-      padding: const EdgeInsets.all(16),
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: tok.dark ? const Color(0x0AFFFFFF) : Colors.white,
-        borderRadius: BorderRadius.circular(R.card),
-        border: Border.all(color: tok.dark ? const Color(0x13FFFFFF) : tok.line),
-        boxShadow: tok.dark ? null : tok.shadow1,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Next deadlines',
-              style: sans(9.5, weight: 700, em: .14, color: tok.muted).copyWith(height: 1.2)),
-          const SizedBox(height: 6),
-          for (final t in rows)
-            GestureDetector(
-              onTap: () => onOpen(t),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 9),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(t.shortTitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: sans(12.5, weight: 500, color: tok.text)),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      t.deadline,
-                      style: sans(11, color: t.deadline.startsWith('Overdue') ? const Color(0xFFFF7A5C) : tok.muted),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
