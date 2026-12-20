@@ -36,19 +36,23 @@ class TasksScreen extends StatelessWidget {
       'mine': all.where((t) => t.assignee == user.id || t.subtasks.any((s) => s.assignee == user.id)).length,
     };
     final overdue = all.where((t) => t.deadline.startsWith('Overdue')).length;
-    // Nobody can claim a tree, so a tree never sits in the open pool: it lives
-    // in the lane its status names, whether or not anyone owns it.
-    final pool = list.where((t) => t.assignee == null && t.status != 'done' && !t.isTree).toList();
-    final laned = list.where((t) => t.assignee != null || t.isTree).toList();
-    final lanes = <List<Object>>[
-      for (final entry in [
-        ['progress', 'In progress'],
-        ['review', 'In review'],
-        ['done', 'Done'],
-      ])
-        if (laned.where((t) => t.status == entry[0]).isNotEmpty)
-          [entry[0], entry[1], laned.where((t) => t.status == entry[0]).toList()],
-    ];
+    // One list, ordered by who is looking at it. What needs this person comes
+    // first, everything else follows in one run, and finished work folds away
+    // at the bottom behind its count.
+    final open = list.where((t) => t.status != 'done').toList();
+    final doneList = list.where((t) => t.status == 'done').toList();
+    // Nobody can claim a tree, so a tree is never in the open pool.
+    bool inPool(Task t) => t.assignee == null && !t.isTree;
+    final needs = <Task>[];
+    if (user.role == 'member') {
+      // Their own work already under way, then the pool they can pull from.
+      needs.addAll(open.where(
+        (t) => t.status == 'progress' && (t.assignee == user.id || t.subtasks.any((s) => s.assignee == user.id)),
+      ));
+      needs.addAll(open.where(inPool));
+    }
+    final shown = needs.map((t) => t.id).toSet();
+    final rest = open.where((t) => !shown.contains(t.id)).toList();
 
     // The mobile route `/tasks/<id>` shows the list with the detail sheet on top.
     final routeTaskId = state.route.startsWith('/tasks/') ? state.route.split('/')[2] : null;
@@ -107,62 +111,20 @@ class TasksScreen extends StatelessWidget {
           const SizedBox(height: 16),
           const _LeaderStrip(),
         ],
-        if (pool.isNotEmpty) ...[
+        if (needs.isNotEmpty) ...[
           const SizedBox(height: 20),
-          Row(
-            children: [
-              Container(width: 8, height: 8, decoration: const BoxDecoration(color: Color(0xFFFF5A2E), shape: BoxShape.circle)),
-              const SizedBox(width: 8),
-              Text('OPEN · CLAIM ONE', style: sans(11, weight: 700, em: .1, color: tok.muted)),
-              const Spacer(),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
-                decoration: BoxDecoration(
-                  color: tok.dark ? const Color(0x0FFFFFFF) : Colors.white,
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(color: tok.line),
-                ),
-                child: Text('${pool.length}', style: display(11, weight: 700, color: tok.text)),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          _Grid(children: [for (final t in pool) _TaskCard(task: t, pool: true)]),
+          _Grid(children: [for (final t in needs) _SwipeWrap(task: t, pool: inPool(t))]),
         ],
-        for (final lane in lanes) ...[
+        if (rest.isNotEmpty) ...[
           const SizedBox(height: 20),
-          Row(
-            children: [
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  color: lane[0] == 'progress'
-                      ? St.progress
-                      : lane[0] == 'review'
-                          ? St.review
-                          : lane[0] == 'done'
-                              ? St.done
-                              : St.todo,
-                  shape: BoxShape.circle,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text((lane[1] as String).toUpperCase(), style: sans(11, weight: 700, em: .1, color: tok.muted)),
-              const Spacer(),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
-                decoration: BoxDecoration(
-                  color: tok.dark ? const Color(0x0FFFFFFF) : Colors.white,
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(color: tok.line),
-                ),
-                child: Text('${(lane[2] as List<Task>).length}', style: display(11, weight: 700, color: tok.text)),
-              ),
-            ],
+          _Grid(children: [for (final t in rest) _SwipeWrap(task: t, pool: inPool(t))]),
+        ],
+        if (doneList.isNotEmpty) ...[
+          const SizedBox(height: 20),
+          _DoneFold(
+            count: doneList.length,
+            cards: [for (final t in doneList) _SwipeWrap(task: t)],
           ),
-          const SizedBox(height: 10),
-          _Grid(children: [for (final t in (lane[2] as List<Task>)) _SwipeWrap(task: t)]),
         ],
         if (list.isEmpty) ...[
           const SizedBox(height: 16),
@@ -275,9 +237,10 @@ class _Chip extends StatelessWidget {
 }
 
 class _SwipeWrap extends StatefulWidget {
-  const _SwipeWrap({required this.task});
+  const _SwipeWrap({required this.task, this.pool = false});
 
   final Task task;
+  final bool pool;
 
   @override
   State<_SwipeWrap> createState() => _SwipeWrapState();
@@ -296,7 +259,7 @@ class _SwipeWrapState extends State<_SwipeWrap> {
     if (state.user?.role != 'lead') {
       return Padding(
         padding: const EdgeInsets.only(bottom: 10),
-        child: _TaskCard(task: widget.task),
+        child: _TaskCard(task: widget.task, pool: widget.pool),
       );
     }
     final opacity = 1 - (_dx.abs() / 620).clamp(0.0, .22);
@@ -389,13 +352,63 @@ class _SwipeWrapState extends State<_SwipeWrap> {
                       }
                     }
                   },
-                  child: _TaskCard(task: widget.task),
+                  child: _TaskCard(task: widget.task, pool: widget.pool),
                 ),
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Finished work, folded behind a row that shows only how much of it there is.
+class _DoneFold extends StatefulWidget {
+  const _DoneFold({required this.count, required this.cards});
+
+  final int count;
+  final List<Widget> cards;
+
+  @override
+  State<_DoneFold> createState() => _DoneFoldState();
+}
+
+class _DoneFoldState extends State<_DoneFold> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final tok = MhTheme.colors(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        GestureDetector(
+          onTap: () => setState(() => _open = !_open),
+          child: Container(
+            height: 44,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(
+              color: tok.dark ? const Color(0x0AFFFFFF) : Colors.white,
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: tok.line),
+            ),
+            child: Row(
+              children: [
+                MhIcon(_open ? 'arrowUp' : 'arrowDown', size: 13, color: tok.dim),
+                const SizedBox(width: 8),
+                Text('Done', style: sans(12, weight: 600, color: tok.muted)),
+                const Spacer(),
+                Text('${widget.count}', style: display(11, weight: 700, color: tok.text)),
+              ],
+            ),
+          ),
+        ),
+        if (_open) ...[
+          const SizedBox(height: 10),
+          _Grid(children: widget.cards),
+        ],
+      ],
     );
   }
 }
