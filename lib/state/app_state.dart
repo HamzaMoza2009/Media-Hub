@@ -570,8 +570,10 @@ class AppState extends ChangeNotifier {
     }
     if (t.isTree) {
       final kids = subtasksOf(t.id);
-      if (kids.any((k) => k.leaderStatus != 'approved')) {
-        toast('${t.shortTitle} waits for its subtasks to pass their leads');
+      // The same test the hand-off uses: a tree cannot go up while one of its
+      // parts is still with Miss Maha.
+      if (kids.any((k) => k.status != 'done')) {
+        toast('${t.shortTitle} waits for its subtasks to be done');
         return;
       }
     }
