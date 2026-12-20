@@ -474,5 +474,12 @@ class Seed {
   ];
 
 
+  static const List<ActivityItem> activity = [
+    ActivityItem(who: 'salma', text: 'moved “Medal ceremony backdrop” to review', when: '12m'),
+    ActivityItem(who: 'ali', text: 'uploaded 214 frames to Sports Day', when: '2h'),
+    ActivityItem(who: 'jana', text: 'commented on Winter concert recap', when: '3h'),
+    ActivityItem(who: 'nour', text: 'completed “Courtside set, second half”', when: '4h'),
+  ];
+
   /// The sign-in list, in the prototype's order.
 }
