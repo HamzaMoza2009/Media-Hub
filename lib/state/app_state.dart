@@ -84,7 +84,7 @@ class ComposeDraft {
   List<Attachment> files = <Attachment>[];
 
   /// Titles typed into the create sheet's Subtasks section. Only a tree task
-  /// keeps them, and they arrive unowned and To do, like the seed's subtasks.
+  /// keeps them, and they arrive unowned and In progress, like the seed's subtasks.
   List<String> subtasks = <String>[];
 }
 
@@ -474,7 +474,7 @@ class AppState extends ChangeNotifier {
     }
     if (!canClaimWork) return;
     t.assignee = u.id;
-    if (t.status == 'todo') t.status = 'progress';
+    t.status = 'progress';
     _syncTree(t);
     toast('Claimed — ${t.shortTitle} is yours');
     notifyListeners();
@@ -490,7 +490,7 @@ class AppState extends ChangeNotifier {
     if (t.leaderStatus != 'none' || t.finalStatus != 'none') {
       t.leaderStatus = 'none';
       t.finalStatus = 'none';
-      t.status = 'todo';
+      t.status = 'progress';
     }
     t.assignee = null;
     _syncTree(t);
@@ -513,7 +513,7 @@ class AppState extends ChangeNotifier {
     if (t == null) return;
     for (final s in t.subtasks) {
       if (s.id != subtaskId) continue;
-      s.status = s.status == 'done' ? 'todo' : 'done';
+      s.status = s.status == 'done' ? 'progress' : 'done';
       final pr = progressOf(t)!;
       if (pr.done == pr.total && t.status != 'review' && t.status != 'done') {
         // A tree task whose last subtask lands still has to pass the leader gate.
@@ -675,7 +675,7 @@ class AppState extends ChangeNotifier {
             id: 's${subs.length + 1}',
             title: title.trim(),
             assignee: '',
-            status: 'todo',
+            status: 'progress',
           ),
         );
       }
@@ -689,7 +689,7 @@ class AppState extends ChangeNotifier {
         title: c.title.trim(),
         desc: c.desc.trim().isEmpty ? 'No description yet.' : c.desc.trim(),
         assignee: null,
-        status: 'todo',
+        status: 'progress',
         priority: c.priority,
         deadline: fmtDue(c.due),
         due: c.due,
@@ -709,7 +709,7 @@ class AppState extends ChangeNotifier {
             title: subs[i].title,
             desc: c.title.trim(),
             assignee: null,
-            status: 'todo',
+            status: 'progress',
             priority: c.priority,
             deadline: fmtDue(c.due),
             due: c.due,

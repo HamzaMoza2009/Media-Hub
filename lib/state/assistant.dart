@@ -42,7 +42,7 @@ String aiReply(String q, Person u, AppState s) {
     }
     final t = overdue.first;
     return "One thing is overdue on your team:<ul>"
-        "<li><b>${t.title}</b> · ${s.person(t.assignee).firstName} · ${t.deadline.replaceFirst('Overdue ', '')} late, still ${t.status == 'progress' ? 'in progress' : 'to do'}</li></ul>"
+        "<li><b>${t.title}</b> · ${s.person(t.assignee).firstName} · ${t.deadline.replaceFirst('Overdue ', '')} late, still ${t.status == 'done' ? 'done' : (t.status == 'review' ? 'in review' : 'in progress')}</li></ul>"
         "Two more are due today. Nothing else is slipping.${srcLine('Tasks · ${s.teamName(u)} · just now')}";
   }
 

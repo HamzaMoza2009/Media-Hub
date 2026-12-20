@@ -49,7 +49,7 @@ class Subtask {
   final String id;
   final String title;
   String assignee;
-  String status; // todo | progress | review | done
+  String status; // progress | review | done
 }
 
 class Attachment {

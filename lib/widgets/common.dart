@@ -90,7 +90,7 @@ class StatusPill extends StatelessWidget {
         fg = tok.dark ? const Color(0xFF9A9AA8) : const Color(0xFF5D5563);
         bg = tok.dark ? const Color(0x0EFFFFFF) : const Color(0xFFF1EEF2);
         border = tok.dark ? const Color(0x14FFFFFF) : Colors.transparent;
-        label = 'To do';
+        label = 'In progress';
     }
     return Container(
       height: 23,

@@ -780,7 +780,7 @@ class _SubtaskRow extends StatelessWidget {
         ? 'in progress'
         : subtask.status == 'review'
         ? 'in review'
-        : 'to do';
+        : 'in progress';
     return GestureDetector(
       onTap: () => child != null
           ? state.go('/tasks/${child.id}')
@@ -919,13 +919,13 @@ class _ChecklistRow extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  '$who · ${done ? 'done' : 'to do'}',
+                  '$who · ${done ? 'done' : 'in progress'}',
                   style: sans(10.5, color: tok.dim),
                 ),
               ],
             ),
           ),
-          StatusPill(done ? 'done' : 'todo'),
+          StatusPill(done ? 'done' : 'progress'),
         ],
       ),
     );
@@ -974,8 +974,6 @@ class _Timeline extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             _Legend(color: const Color(0x80FFB020), label: 'In review'),
-            const SizedBox(width: 12),
-            _Legend(color: const Color(0x24FFFFFF), label: 'To do'),
           ],
         ),
       ],

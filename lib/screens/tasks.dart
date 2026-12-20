@@ -43,7 +43,6 @@ class TasksScreen extends StatelessWidget {
       for (final entry in [
         ['progress', 'In progress'],
         ['review', 'In review'],
-        ['todo', 'To do'],
         ['done', 'Done'],
       ])
         if (owned.where((t) => t.status == entry[0]).isNotEmpty)
