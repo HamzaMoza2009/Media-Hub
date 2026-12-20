@@ -295,7 +295,7 @@ class AppState extends ChangeNotifier {
     base.add(
       const NavItem(path: '/library', label: 'Library', icon: 'library'),
     );
-    if (u.role != 'admin') {
+    if (u.role == 'lead') {
       base.add(const NavItem(path: '/team', label: 'Team', icon: 'users'));
     }
     base.add(const NavItem(path: '/assistant', label: 'Ask', icon: 'sparkle'));
@@ -315,7 +315,6 @@ class AppState extends ChangeNotifier {
       '/home',
       '/tasks',
       '/library',
-      '/team',
       '/assistant',
       '/profile',
     ],
