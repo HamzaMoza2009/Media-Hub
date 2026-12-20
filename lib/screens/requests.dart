@@ -20,21 +20,12 @@ class RequestsScreen extends StatefulWidget {
 
 class _RequestsScreenState extends State<RequestsScreen> {
   String _section = 'submissions';
-  int _tab = 0;
 
   @override
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
     final tok = MhTheme.colors(context);
     final awaiting = state.finalQueue;
-    final revisions = state.revisionQueue;
-    final approved = state.approvedQueue;
-
-    final queue = _tab == 0
-        ? awaiting
-        : _tab == 1
-        ? revisions
-        : approved;
 
     return ScreenFrame(
       headPad: true,
@@ -42,8 +33,6 @@ class _RequestsScreenState extends State<RequestsScreen> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Kicker('Admin'),
-            const SizedBox(height: 8),
             RichText(
               text: TextSpan(
                 style: display(
@@ -65,11 +54,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
             const SizedBox(height: 16),
             _Seg(
               items: [
-                [
-                  'submissions',
-                  'Submissions',
-                  awaiting.length + revisions.length,
-                ],
+                ['submissions', 'Pending', ''],
                 ['joins', 'Join requests', state.requests.length],
               ],
               value: _section,
@@ -77,29 +62,13 @@ class _RequestsScreenState extends State<RequestsScreen> {
             ),
             const SizedBox(height: 14),
             if (_section == 'submissions') ...[
-              _Seg(
-                items: [
-                  ['0', 'Awaiting final approval', awaiting.length],
-                  ['1', 'Revision requested', revisions.length],
-                  ['2', 'Final approved', approved.length],
-                ],
-                value: '$_tab',
-                onChanged: (v) => setState(() => _tab = int.parse(v)),
-                wrap: true,
-              ),
-              const SizedBox(height: 14),
-              if (queue.isEmpty)
-                const EmptyState(
-                  icon: 'check',
-                  title: 'Nothing waiting here',
-
-                )
+              if (awaiting.isEmpty)
+                const EmptyState(icon: 'check', title: 'Nothing waiting')
               else
-                for (final t in queue)
+                for (final t in awaiting)
                   _ReviewCard(
                     key: ValueKey('${t.id}-${t.versions}'),
                     task: t,
-                    tab: _tab,
                   ),
             ] else ...[
               if (state.requests.isEmpty)
@@ -179,13 +148,11 @@ class _Seg extends StatelessWidget {
     required this.items,
     required this.value,
     required this.onChanged,
-    this.wrap = false,
   });
 
   final List<List<Object>> items;
   final String value;
   final void Function(String) onChanged;
-  final bool wrap;
 
   @override
   Widget build(BuildContext context) {
@@ -194,7 +161,7 @@ class _Seg extends StatelessWidget {
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
         color: tok.dark ? const Color(0x0AFFFFFF) : const Color(0x0E1A121E),
-        borderRadius: BorderRadius.circular(wrap ? 16 : 999),
+        borderRadius: BorderRadius.circular(999),
         border: Border.all(color: tok.dark ? tok.line : Colors.transparent),
       ),
       child: Wrap(
@@ -235,15 +202,17 @@ class _Seg extends StatelessWidget {
                         color: value == item[0] ? tok.text : tok.muted,
                       ),
                     ),
-                    const SizedBox(width: 5),
-                    Text(
-                      '${item[2]}',
-                      style: sans(
-                        11.5,
-                        weight: 600,
-                        color: tok.muted.withValues(alpha: .55),
+                    if ('${item[2]}'.isNotEmpty) ...[
+                      const SizedBox(width: 5),
+                      Text(
+                        '${item[2]}',
+                        style: sans(
+                          11.5,
+                          weight: 600,
+                          color: tok.muted.withValues(alpha: .55),
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),
@@ -255,10 +224,9 @@ class _Seg extends StatelessWidget {
 }
 
 class _ReviewCard extends StatefulWidget {
-  const _ReviewCard({super.key, required this.task, required this.tab});
+  const _ReviewCard({super.key, required this.task});
 
   final Task task;
-  final int tab;
 
   @override
   State<_ReviewCard> createState() => _ReviewCardState();
@@ -277,21 +245,10 @@ class _ReviewCardState extends State<_ReviewCard> {
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
     final tok = MhTheme.colors(context);
-    final isDesktop = MhTheme.of(context).isDesktop;
     final t = widget.task;
-    final leader = state.leaderOf(t);
     final member = state.person(
       t.memberId.isEmpty ? (t.assignee ?? t.leaderId) : t.memberId,
     );
-    final awaiting = widget.tab == 0;
-    final revision = widget.tab == 1;
-
-    final meta = [
-      ['Team leader', leader.name],
-      ['Member', member.name],
-      ['Submitted', t.submitted.isEmpty ? 'Not submitted' : t.submitted],
-      ['Versions', '${t.versions}'],
-    ];
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -307,120 +264,20 @@ class _ReviewCardState extends State<_ReviewCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              TeamTag(t.team),
-              if (t.isTree) const TeamTag('', tree: true),
-              _Pill(
-                text: awaiting
-                    ? 'Awaiting Miss Maha'
-                    : revision
-                    ? 'Revision requested'
-                    : 'Approved',
-                color: awaiting
-                    ? tok.accent
-                    : revision
-                    ? const Color(0xFFB07D18)
-                    : tok.ok,
-              ),
-              GestureDetector(
-                onTap: () => state.go('/tasks/${t.id}'),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 9,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(999),
-                    border: Border.all(color: tok.line),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'Open task',
-                        style: sans(11, weight: 600, color: tok.muted),
-                      ),
-                      const SizedBox(width: 3),
-                      MhIcon('chevR', size: 11, color: tok.muted),
-                    ],
-                  ),
-                ),
-              ),
-            ],
+          GestureDetector(
+            onTap: () => state.go('/tasks/${t.id}'),
+            child: Text(
+              t.title,
+              style: sans(16, weight: 650, em: -.015, lh: 1.3, color: tok.text),
+            ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 6),
           Text(
-            t.title,
-            style: sans(16, weight: 650, em: -.015, lh: 1.3, color: tok.text),
+            t.submitted.isEmpty
+                ? member.name
+                : '${member.name} · ${t.submitted}',
+            style: sans(12, color: tok.muted),
           ),
-          const SizedBox(height: 12),
-          if (isDesktop)
-            Row(
-              children: [
-                for (var i = 0; i < meta.length; i++) ...[
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          meta[i][0].toUpperCase(),
-                          style: sans(
-                            9.5,
-                            weight: 700,
-                            em: .12,
-                            color: tok.dim,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          meta[i][1],
-                          style: sans(12, weight: 600, color: tok.text),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (i != meta.length - 1) const SizedBox(width: 10),
-                ],
-              ],
-            )
-          else
-            Wrap(
-              spacing: 22,
-              runSpacing: 12,
-              children: [
-                for (final m in meta)
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        m[0].toUpperCase(),
-                        style: sans(9.5, weight: 700, em: .12, color: tok.dim),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(m[1], style: sans(12, weight: 600, color: tok.text)),
-                    ],
-                  ),
-              ],
-            ),
-          if (t.leaderNote.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            _Block(
-              label: 'Team leader feedback (${leader.firstName})',
-              text: t.leaderNote,
-              accent: true,
-            ),
-          ],
-          if (t.memberNote.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            _Block(
-              label: 'Member submission (v${t.versions})',
-              text: t.memberNote,
-            ),
-          ],
           if (t.attachments.isNotEmpty) ...[
             const SizedBox(height: 12),
             Wrap(
@@ -494,156 +351,57 @@ class _ReviewCardState extends State<_ReviewCard> {
               ],
             ),
           ],
-          if (awaiting) ...[
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              decoration: BoxDecoration(
-                color: tok.dark
-                    ? const Color(0x08FFFFFF)
-                    : const Color(0x061A121E),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: tok.line),
-              ),
-              child: TextField(
-                controller: _note,
-                maxLines: 2,
-                style: sans(12.5, lh: 1.5, color: tok.text),
-                decoration: InputDecoration(
-                  isDense: true,
-                  border: InputBorder.none,
-                  hintText:
-                      'Optional approval note, or the feedback a revision needs',
-                  hintStyle: sans(12.5, lh: 1.5, color: tok.dim),
-                ),
-              ),
-            ),
-            const SizedBox(height: 11),
-            Row(
-              children: [
-                Expanded(
-                  child: Btn(
-                    label: 'Give final approval',
-                    icon: 'check',
-                    block: true,
-                    kind: BtnKind.primary,
-                    onTap: () =>
-                        state.finalDecide(t.id, true, note: _note.text),
-                  ),
-                ),
-                const SizedBox(width: 9),
-                Expanded(
-                  child: Btn(
-                    label: 'Request revision',
-                    block: true,
-                    kind: BtnKind.ghost,
-                    onTap: () {
-                      if (_note.text.trim().isEmpty) {
-                        state.toast(
-                          'Add a note so the team knows what to change',
-                        );
-                        return;
-                      }
-                      state.finalDecide(t.id, false, note: _note.text);
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ] else ...[
-            if (t.finalNote.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              _Block(label: 'Your note', text: t.finalNote, accent: true),
-            ],
-
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _Block extends StatelessWidget {
-  const _Block({required this.label, required this.text, this.accent = false});
-
-  final String label;
-  final String text;
-  final bool accent;
-
-  @override
-  Widget build(BuildContext context) {
-    final tok = MhTheme.colors(context);
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(11, 9, 11, 10),
-      decoration: BoxDecoration(
-        color: accent
-            ? tok.accent.withValues(alpha: tok.dark ? .1 : .06)
-            : (tok.dark ? const Color(0x08FFFFFF) : const Color(0x051A121E)),
-        borderRadius: const BorderRadius.only(
-          topRight: Radius.circular(10),
-          bottomRight: Radius.circular(10),
-        ),
-        border: Border(
-          left: BorderSide(
-            color: accent ? tok.accent.withValues(alpha: .6) : tok.line2,
-            width: 2,
-          ),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: sans(
-              10.5,
-              weight: 700,
-              em: .04,
-              color: accent ? tok.accent : tok.muted,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            text,
-            style: sans(
-              12,
-              lh: 1.5,
-              color: tok.dark ? const Color(0xFFC9C9D2) : tok.text,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Pill extends StatelessWidget {
-  const _Pill({required this.text, required this.color});
-
-  final String text;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final tok = MhTheme.colors(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: tok.dark ? .16 : .1),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: color.withValues(alpha: .35)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
+          const SizedBox(height: 12),
           Container(
-            width: 5,
-            height: 5,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            decoration: BoxDecoration(
+              color: tok.dark
+                  ? const Color(0x08FFFFFF)
+                  : const Color(0x061A121E),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: tok.line),
+            ),
+            child: TextField(
+              controller: _note,
+              maxLines: 2,
+              style: sans(12.5, lh: 1.5, color: tok.text),
+              decoration: InputDecoration(
+                isDense: true,
+                border: InputBorder.none,
+                hintText: 'Note',
+                hintStyle: sans(12.5, lh: 1.5, color: tok.dim),
+              ),
+            ),
           ),
-          const SizedBox(width: 5),
-          Text(text, style: sans(10.5, weight: 600, color: color)),
+          const SizedBox(height: 11),
+          Row(
+            children: [
+              Expanded(
+                child: Btn(
+                  label: 'Approve',
+                  icon: 'check',
+                  block: true,
+                  kind: BtnKind.primary,
+                  onTap: () => state.finalDecide(t.id, true, note: _note.text),
+                ),
+              ),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Btn(
+                  label: 'Revision',
+                  block: true,
+                  kind: BtnKind.ghost,
+                  onTap: () {
+                    if (_note.text.trim().isEmpty) {
+                      state.toast('Add a note');
+                      return;
+                    }
+                    state.finalDecide(t.id, false, note: _note.text);
+                  },
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );

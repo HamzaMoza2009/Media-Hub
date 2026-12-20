@@ -917,7 +917,7 @@ class AppState extends ChangeNotifier {
         _syncTree(t);
         _maybeSendTree(t.parentId);
       }
-      toast('Final approval given — ${t.shortTitle} is done');
+      toast('Approved');
     } else {
       // Back goes to the team leader, not the member and not the pool: the
       // leader either sends it on with this note or unassigns it.
