@@ -344,8 +344,13 @@ class _SwipeableState extends State<_Swipeable> {
           Transform.translate(
             offset: Offset(dx, 0),
             child: GestureDetector(
-              onHorizontalDragUpdate: (details) =>
-                  setState(() => _dx += details.delta.dx),
+              behavior: HitTestBehavior.opaque,
+              onHorizontalDragUpdate: (details) {
+                final d = details.delta.dx;
+                if (d > 0 && widget.forward == null) return;
+                if (d < 0 && widget.back == null) return;
+                setState(() => _dx += d);
+              },
               onHorizontalDragEnd: (_) {
                 final moved = _dx;
                 setState(() => _dx = 0);
@@ -384,15 +389,23 @@ class _SwipeWrap extends StatelessWidget {
       onForward = () => state.swipeApprove(t.id);
       onBack = () => state.swipeRevision(t.id);
     } else if (state.isTeamLeadOf(t)) {
-      if (state.canMoveForwardSwipe(t)) forward = 'Move forward';
-      if (state.canMoveBackSwipe(t)) back = 'Move back';
-      onForward = () => state.swipeMoveForward(t.id);
-      onBack = () => state.swipeMoveBack(t.id);
+      if (state.canMoveForwardSwipe(t)) {
+        forward = 'Move forward';
+        onForward = () => state.swipeMoveForward(t.id);
+      }
+      if (state.canMoveBackSwipe(t)) {
+        back = 'Move back';
+        onBack = () => state.swipeMoveBack(t.id);
+      }
     } else {
-      if (state.canSubmitSwipe(t)) forward = 'Submit for review';
-      if (state.canReleaseSwipe(t)) back = 'Release';
-      onForward = () => state.swipeSubmit(t.id);
-      onBack = () => state.swipeRelease(t.id);
+      if (state.canSubmitSwipe(t)) {
+        forward = 'Submit for review';
+        onForward = () => state.swipeSubmit(t.id);
+      }
+      if (state.canReleaseSwipe(t)) {
+        back = 'Release';
+        onBack = () => state.swipeRelease(t.id);
+      }
     }
 
     return Padding(
