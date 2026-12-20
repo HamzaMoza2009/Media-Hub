@@ -16,7 +16,6 @@ class TeamScreen extends StatelessWidget {
     final user = state.user!;
     final caps = state.capsFor;
     final order = caps.teamScope == 'all' ? ['design', 'photo', 'edit'] : [user.team];
-    final total = state.roster.where((p) => p.role != 'guest').length;
     final pool = state.tasks.where((t) => t.assignee == null && t.status != 'done' && (caps.teamScope == 'all' || t.team == user.team)).toList();
 
     return ScreenFrame(
@@ -32,13 +31,6 @@ class TeamScreen extends StatelessWidget {
                   Kicker(user.role == 'admin' ? 'Program' : 'My team', eyebrow: true),
                   const SizedBox(height: 6),
                   Text('The team', style: display(40, weight: 700, em: -.035, lh: 1.02, color: tok.text)),
-                  const SizedBox(height: 7),
-                  Text(
-                    caps.teamScope == 'all'
-                        ? '$total people · 3 teams · one crew'
-                        : 'Your team · ${state.roster.where((p) => p.team == user.team).length} people',
-                    style: sans(13, lh: 1.5, color: tok.muted),
-                  ),
                 ],
               ),
             ),
