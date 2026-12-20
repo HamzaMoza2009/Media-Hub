@@ -50,7 +50,6 @@ class _MemberHome extends StatelessWidget {
     final rest = producing.skip(1).toList();
     final next = sorted.isNotEmpty ? sorted.first : null;
     final progress = hero == null ? null : state.progressOf(hero);
-    final pulse = Seed.activity.where((a) => state.person(a.who).team == user.team).toList();
 
     final header = Padding(
       padding: EdgeInsets.fromLTRB(isDesktop ? 30 : 18, 2, isDesktop ? 30 : 18, 16),
@@ -123,7 +122,6 @@ class _MemberHome extends StatelessWidget {
               ),
               for (final t in rows)
                 _TaskRow(task: t, onOpen: () => state.go('/tasks/${t.id}'), onComplete: () => state.toggleComplete(t.id)),
-              if (!isDesktop) _TeamPulse(pulse: pulse, onAsk: () => state.go('/assistant')),
             ],
           ),
         ),
@@ -137,7 +135,7 @@ class _MemberHome extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _RailDeadlines(rows: rows, onOpen: (t) => state.go('/tasks/${t.id}')),
-                _RailActivity(onAsk: () => state.go('/assistant')),
+                Btn(label: 'Ask the assistant', icon: 'sparkle', block: true, onTap: () => state.go('/assistant')),
               ],
             ),
           )
@@ -860,67 +858,6 @@ class _TaskRow extends StatelessWidget {
   }
 }
 
-class _TeamPulse extends StatelessWidget {
-  const _TeamPulse({required this.pulse, required this.onAsk});
-
-  final List<ActivityItem> pulse;
-  final VoidCallback onAsk;
-
-  @override
-  Widget build(BuildContext context) {
-    final state = AppStateScope.of(context);
-    final tok = MhTheme.colors(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const SecHead(num: '04', label: 'Team pulse'),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: tok.dark ? const Color(0x0AFFFFFF) : Colors.white,
-            borderRadius: BorderRadius.circular(R.card),
-            border: Border.all(color: tok.dark ? const Color(0x13FFFFFF) : tok.line),
-            boxShadow: tok.dark ? null : tok.shadow1,
-          ),
-          child: Column(
-            children: [
-              for (final item in pulse.take(3))
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 9),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Av(state.person(item.who), size: 'sm'),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Text(state.person(item.who).firstName, style: sans(12, weight: 600, color: tok.text)),
-                                const SizedBox(width: 6),
-                                Text(item.when, style: sans(10.5, color: tok.dim)),
-                              ],
-                            ),
-                            const SizedBox(height: 4),
-                            Text(item.text, style: sans(12.5, lh: 1.45, color: tok.dark ? const Color(0xFFC9C9D3) : tok.muted)),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        Btn(label: 'Ask the assistant', icon: 'sparkle', block: true, onTap: onAsk),
-      ],
-    );
-  }
-}
-
 class _RailDeadlines extends StatelessWidget {
   const _RailDeadlines({required this.rows, required this.onOpen});
 
@@ -970,61 +907,3 @@ class _RailDeadlines extends StatelessWidget {
   }
 }
 
-class _RailActivity extends StatelessWidget {
-  const _RailActivity({required this.onAsk});
-
-  final VoidCallback onAsk;
-
-  @override
-  Widget build(BuildContext context) {
-    final state = AppStateScope.of(context);
-    final tok = MhTheme.colors(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Container(
-          padding: const EdgeInsets.all(16),
-          margin: const EdgeInsets.only(bottom: 12),
-          decoration: BoxDecoration(
-            color: tok.dark ? const Color(0x0AFFFFFF) : Colors.white,
-            borderRadius: BorderRadius.circular(R.card),
-            border: Border.all(color: tok.dark ? const Color(0x13FFFFFF) : tok.line),
-            boxShadow: tok.dark ? null : tok.shadow1,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Crew activity',
-                  style: sans(9.5, weight: 700, em: .14, color: tok.muted).copyWith(height: 1.2)),
-              const SizedBox(height: 6),
-              for (final item in Seed.activity.take(4))
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Av(state.person(item.who), size: 'sm'),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(state.person(item.who).firstName, style: sans(12, weight: 600, color: tok.text)),
-                            const SizedBox(height: 2),
-                            Text(item.text, style: sans(11, lh: 1.35, color: tok.dim)),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(item.when, style: sans(10.5, color: tok.dim)),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-        ),
-        Btn(label: 'Ask the assistant', icon: 'sparkle', block: true, onTap: onAsk),
-      ],
-    );
-  }
-}

@@ -217,13 +217,6 @@ class JoinRequest {
   final String note;
 }
 
-class ActivityItem {
-  const ActivityItem({required this.who, required this.text, required this.when});
-
-  final String who;
-  final String text;
-  final String when;
-}
 
 class Progress {
   const Progress({required this.done, required this.total});
