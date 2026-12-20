@@ -281,10 +281,10 @@ class _TaskDetailBody extends StatelessWidget {
             kind: BtnKind.primary,
             onTap: () => state.openShare('task', task.id),
           )
-        // The member's single move: deliver their own work to the team leader.
+        // The member's single move: submit their own work for the lead's review.
         else if (!task.isTree && task.assignee == user.id && task.status != 'review')
           Btn(
-            label: 'Deliver files',
+            label: 'Submit for review',
             icon: 'upload',
             onTap: () => state.deliverFiles(task.id),
           ),

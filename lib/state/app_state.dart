@@ -580,8 +580,9 @@ class AppState extends ChangeNotifier {
 
   /// Back returns the task to the member, and the note is required: it opens
   /// the same revision sheet the leader strip uses.
-  /// The member's one move: hand their own finished work to the team leader.
-  /// The button keeps the prototype's label, "Deliver files".
+  /// The member's one move: submit their own finished work for the lead's
+  /// review. The button reads "Submit for review"; the old "Deliver files" is
+  /// gone, by Hamza's call.
   void deliverFiles(String id) {
     final t = task(id);
     final u = user;
