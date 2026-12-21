@@ -616,7 +616,15 @@ class _NeedRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tok = MhTheme.colors(context);
+    final isDesktop = MhTheme.of(context).isDesktop;
     final late = task.deadline.startsWith('Overdue');
+    final due = Text(task.deadline, style: sans(11.5, color: late ? const Color(0xFFFF7A5C) : tok.muted));
+    final title = Text(
+      task.shortTitle,
+      maxLines: isDesktop ? 1 : 2,
+      overflow: TextOverflow.ellipsis,
+      style: sans(13.5, weight: 600, em: -.01, color: tok.text),
+    );
     return GestureDetector(
       onTap: onOpen,
       child: Container(
@@ -627,24 +635,43 @@ class _NeedRow extends StatelessWidget {
           borderRadius: BorderRadius.circular(R.card),
           border: Border.all(color: tok.dark ? const Color(0x1AFFFFFF) : tok.line),
         ),
-        child: Row(
-          children: [
-            Container(width: 4, height: 26, decoration: BoxDecoration(color: tok.team(task.team), borderRadius: BorderRadius.circular(2))),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                task.shortTitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: sans(13.5, weight: 600, em: -.01, color: tok.text),
+        // On a phone the title takes the whole row and the deadline and status
+        // sit under it: sharing one line cut every title to "Book fair pos...".
+        child: isDesktop
+            ? Row(
+                children: [
+                  Container(width: 4, height: 26, decoration: BoxDecoration(color: tok.team(task.team), borderRadius: BorderRadius.circular(2))),
+                  const SizedBox(width: 12),
+                  Expanded(child: title),
+                  const SizedBox(width: 10),
+                  due,
+                  const SizedBox(width: 10),
+                  StatusPill(task.status),
+                ],
+              )
+            : Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(width: 4, height: 38, decoration: BoxDecoration(color: tok.team(task.team), borderRadius: BorderRadius.circular(2))),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        title,
+                        const SizedBox(height: 6),
+                        Row(
+                          children: [
+                            due,
+                            const SizedBox(width: 10),
+                            StatusPill(task.status),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(width: 10),
-            Text(task.deadline, style: sans(11.5, color: late ? const Color(0xFFFF7A5C) : tok.muted)),
-            const SizedBox(width: 10),
-            StatusPill(task.status),
-          ],
-        ),
       ),
     );
   }

@@ -453,7 +453,12 @@ class _FileRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(file.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: sans(16.5, weight: 600, em: -.01, color: tok.text)),
+                Text(
+                  file.name,
+                  maxLines: MhTheme.of(context).isDesktop ? 1 : 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: sans(16.5, weight: 600, em: -.01, color: tok.text),
+                ),
                 const SizedBox(height: 3),
                 Text(
                   '${file.kind} · ${file.size} · ${person.firstName} · ${file.when}',
