@@ -633,7 +633,7 @@ class _NeedRow extends StatelessWidget {
         decoration: BoxDecoration(
           color: tok.dark ? const Color(0x0DFFFFFF) : Colors.white,
           borderRadius: BorderRadius.circular(R.card),
-          border: Border.all(color: tok.dark ? const Color(0x1AFFFFFF) : tok.line),
+          border: Border.all(color: tok.dark ? const Color(0x17FFFFFF) : tok.line),
         ),
         // On a phone the title takes the whole row and the deadline and status
         // sit under it: sharing one line cut every title to "Book fair pos...".

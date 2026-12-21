@@ -278,13 +278,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ),
                 SectionHead(label: 'Session'),
+                // Signing out is the quietest thing on this page, not the
+                // loudest: it carries the danger treatment instead of the brand
+                // gradient, so it stops competing with the real content.
                 Btn(
                   label: 'Sign out',
                   icon: 'arrowLeft',
                   block: true,
-                  height: 48,
-                  kind: BtnKind.primary,
-                  gradient: tok.grad(150, const [Color(0xFFFF6A2E), Color(0xFFF4304F)]),
+                  height: 46,
+                  kind: BtnKind.danger,
                   onTap: state.signOut,
                 ),
                 const SizedBox(height: 9),

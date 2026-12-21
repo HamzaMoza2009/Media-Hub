@@ -39,7 +39,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
       items = items.where((a) => '${a.name} ${a.cat}'.toLowerCase().contains(q)).toList();
     }
 
-    final header = Column(
+    final heading = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Kicker(tab == 'drive' ? 'Everything the team has' : 'Reusable brand material'),
@@ -62,6 +62,30 @@ class _LibraryScreenState extends State<LibraryScreen> {
         ),
       ],
     );
+
+    // On a phone the page's one action belongs in the header, at the weight the
+    // Tasks page uses, instead of a full-width block pushing the list down.
+    final canUpload = tab == 'drive' && (caps.createTask || caps.manageLibrary);
+    final header = isDesktop
+        ? heading
+        : Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(child: heading),
+              if (canUpload) ...[
+                const SizedBox(width: 12),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 2),
+                  child: Btn(
+                    label: 'Upload',
+                    icon: 'upload',
+                    small: true,
+                    onTap: () => state.toast('Upload is disabled in the prototype'),
+                  ),
+                ),
+              ],
+            ],
+          );
 
     final segment = Container(
       margin: const EdgeInsets.only(top: 16),
@@ -159,16 +183,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
     final driveTab = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (!isDesktop && (caps.createTask || caps.manageLibrary)) ...[
-          const SizedBox(height: 4),
-          Btn(
-            label: 'Upload to Team Drive',
-            icon: 'upload',
-            kind: BtnKind.primary,
-            block: true,
-            onTap: () => state.toast('Upload is disabled in the prototype'),
-          ),
-        ],
         SecHead(num: '01', label: 'All files', trailing: Text('${Seed.drive.length} files', style: sans(11, weight: 600, color: tok.muted))),
         for (final f in Seed.drive) _FileRow(file: f),
         SecHead(
@@ -419,9 +433,9 @@ class _FileRow extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: tok.dark ? const Color(0x0BFFFFFF) : Colors.white,
+        color: tok.dark ? const Color(0x0DFFFFFF) : Colors.white,
         borderRadius: BorderRadius.circular(R.card),
-        border: Border.all(color: tok.dark ? const Color(0x14FFFFFF) : const Color(0x0E1A121E)),
+        border: Border.all(color: tok.dark ? const Color(0x17FFFFFF) : const Color(0x0E1A121E)),
         boxShadow: tok.dark ? const [BoxShadow(color: Color(0x80000000), blurRadius: 3, offset: Offset(0, 1))] : tok.shadow1,
       ),
       child: Row(

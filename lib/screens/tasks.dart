@@ -69,8 +69,13 @@ class TasksScreen extends StatelessWidget {
     final heading = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Kicker(user.role == 'admin' ? 'All teams' : state.teamName(user)),
-        const SizedBox(height: 8),
+        // The admin's team chips already say which teams are in view, so the
+        // kicker would only repeat them. A lead and a member keep their own
+        // team name here: nothing else on their page says it.
+        if (user.role != 'admin') ...[
+          Kicker(state.teamName(user)),
+          const SizedBox(height: 8),
+        ],
         RichText(
           text: TextSpan(
             style: display(34, weight: 700, em: -.035, lh: 1.02, color: tok.text),
@@ -118,7 +123,7 @@ class TasksScreen extends StatelessWidget {
             ['all', 'All', counts['all']!],
             ['normal', 'Normal', counts['normal']!],
             ['tree', 'Tree', counts['tree']!],
-            ['mine', 'Mine', counts['mine']!],
+            if (counts['mine']! > 0) ['mine', 'Mine', counts['mine']!],
           ],
           onChanged: state.setFilter,
         ),
@@ -633,12 +638,12 @@ class _TaskCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: pool
               ? (tok.dark ? const Color(0x14FF6A2E) : const Color(0x0FFF6A2E))
-              : (tok.dark ? const Color(0x10FFFFFF) : Colors.white),
+              : (tok.dark ? const Color(0x0DFFFFFF) : Colors.white),
           borderRadius: BorderRadius.circular(R.taskCard),
           border: Border.all(
             color: pool
                 ? (tok.dark ? const Color(0x4DFF6A2E) : const Color(0x33FF6A2E))
-                : (tok.dark ? const Color(0x1FFFFFFF) : const Color(0x0E1A121E)),
+                : (tok.dark ? const Color(0x17FFFFFF) : const Color(0x0E1A121E)),
           ),
           boxShadow: tok.dark
               ? const [BoxShadow(color: Color(0x80000000), blurRadius: 3, offset: Offset(0, 1))]
@@ -648,7 +653,7 @@ class _TaskCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(R.taskCard),
           child: Stack(
             children: [
-              Positioned(left: 0, top: 0, bottom: 0, width: 4, child: Container(color: pool ? tok.accent : tok.team(task.team))),
+              Positioned(left: 0, top: 0, bottom: 0, width: 4, child: Container(color: pool ? tok.accent : tok.team(task.team).withValues(alpha: .85))),
               Padding(
                 padding: const EdgeInsets.fromLTRB(15, 13, 13, 12),
                 child: Column(
@@ -769,7 +774,10 @@ class _LeaderStrip extends StatelessWidget {
               onBack: () => state.swipeRevision(t.id),
               radius: 12,
               backing: Colors.transparent,
-              child: Row(
+              // On a phone the decision gets its own row: sharing the line with
+              // the title pushed the meta text underneath the buttons.
+              child: MhTheme.of(context).isDesktop
+                  ? Row(
                 children: [
                   Expanded(
                     child: GestureDetector(
@@ -802,7 +810,44 @@ class _LeaderStrip extends StatelessWidget {
                     onTap: () => state.openRevisionNote(t.id),
                   ),
                 ],
-              ),
+              )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        GestureDetector(
+                          onTap: () => state.go('/tasks/${t.id}'),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(t.title, style: sans(12.5, weight: 600, color: tok.text)),
+                              const SizedBox(height: 3),
+                              Text(
+                                '${state.person(t.memberId.isEmpty ? (t.assignee ?? t.leaderId) : t.memberId).firstName} · v${t.versions} · ${t.submitted}',
+                                style: sans(10.5, color: tok.dim),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 9),
+                        Row(
+                          children: [
+                            Btn(
+                              label: 'Approve',
+                              small: true,
+                              kind: BtnKind.primary,
+                              onTap: () => state.leaderDecide(t.id, true),
+                            ),
+                            const SizedBox(width: 7),
+                            Btn(
+                              label: 'Revision',
+                              small: true,
+                              kind: BtnKind.ghost,
+                              onTap: () => state.openRevisionNote(t.id),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
             ),
             if (t != queue.last) const SizedBox(height: 10),
           ],

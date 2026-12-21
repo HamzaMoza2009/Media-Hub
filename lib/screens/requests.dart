@@ -92,7 +92,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: tok.dark ? const Color(0x0AFFFFFF) : Colors.white,
+                  color: tok.dark ? const Color(0x0DFFFFFF) : Colors.white,
                   borderRadius: BorderRadius.circular(R.card),
                   border: Border.all(
                     color: tok.dark ? const Color(0x13FFFFFF) : tok.line,
@@ -257,7 +257,7 @@ class _ReviewCardState extends State<_ReviewCard> {
         color: tok.dark ? const Color(0x0AFFFFFF) : Colors.white,
         borderRadius: BorderRadius.circular(R.card),
         border: Border.all(
-          color: tok.dark ? const Color(0x14FFFFFF) : tok.line,
+          color: tok.dark ? const Color(0x17FFFFFF) : tok.line,
         ),
         boxShadow: tok.dark ? null : tok.shadow1,
       ),
@@ -268,7 +268,7 @@ class _ReviewCardState extends State<_ReviewCard> {
             onTap: () => state.go('/tasks/${t.id}'),
             child: Text(
               t.title,
-              style: sans(16, weight: 650, em: -.015, lh: 1.3, color: tok.text),
+              style: sans(17.5, weight: 700, em: -.02, lh: 1.25, color: tok.text),
             ),
           ),
           const SizedBox(height: 6),
@@ -286,8 +286,8 @@ class _ReviewCardState extends State<_ReviewCard> {
               children: [
                 for (final a in t.attachments)
                   Container(
-                    width: 150,
-                    height: 52,
+                    width: 144,
+                    height: 44,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 9,
                       vertical: 8,
@@ -353,7 +353,7 @@ class _ReviewCardState extends State<_ReviewCard> {
           ],
           const SizedBox(height: 12),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
             decoration: BoxDecoration(
               color: tok.dark
                   ? const Color(0x08FFFFFF)
@@ -363,13 +363,13 @@ class _ReviewCardState extends State<_ReviewCard> {
             ),
             child: TextField(
               controller: _note,
-              maxLines: 2,
-              style: sans(12.5, lh: 1.5, color: tok.text),
+              maxLines: 1,
+              style: sans(12.5, lh: 1.4, color: tok.text),
               decoration: InputDecoration(
                 isDense: true,
                 border: InputBorder.none,
                 hintText: 'Note',
-                hintStyle: sans(12.5, lh: 1.5, color: tok.dim),
+                hintStyle: sans(12.5, lh: 1.4, color: tok.dim),
               ),
             ),
           ),
