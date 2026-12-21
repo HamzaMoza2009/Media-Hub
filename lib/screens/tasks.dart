@@ -38,30 +38,36 @@ class TasksScreen extends StatelessWidget {
       'mine': all.where((t) => t.assignee == user.id || t.subtasks.any((s) => s.assignee == user.id)).length,
     };
     final overdue = all.where((t) => t.deadline.startsWith('Overdue')).length;
-    // One list, ordered by who is looking at it. What needs this person comes
-    // first, everything else follows in one run, and finished work folds away
-    // at the bottom behind its count.
+    // One list, in the order the team works through it: the pool anyone can
+    // claim, then work already under way, then what is waiting for review, and
+    // last the tasks that are assigned but not started. Inside a group the
+    // soonest deadline comes first, so anything overdue leads its group.
+    // Finished work folds away at the bottom behind its count.
     final open = list.where((t) => t.status != 'done').toList();
     final doneList = list.where((t) => t.status == 'done').toList();
     // Nobody can claim a tree, so a tree is never in the open pool.
     bool inPool(Task t) => t.assignee == null && !t.isTree;
-    final needs = <Task>[];
-    if (user.role == 'member') {
-      // Their own work already under way, then the pool they can pull from.
-      needs.addAll(open.where(
-        (t) => t.status == 'progress' && (t.assignee == user.id || t.subtasks.any((s) => s.assignee == user.id)),
-      ));
-      needs.addAll(open.where(inPool));
+    int groupOf(Task t) {
+      if (inPool(t)) return 0;
+      if (t.status == 'progress') return 1;
+      if (t.status == 'review') return 2;
+      return 3;
     }
-    final shown = needs.map((t) => t.id).toSet();
-    final rest = open.where((t) => !shown.contains(t.id)).toList();
+    int byGroup(Task a, Task b) {
+      final g = groupOf(a).compareTo(groupOf(b));
+      if (g != 0) return g;
+      final d = a.due.compareTo(b.due);
+      if (d != 0) return d;
+      return a.title.compareTo(b.title);
+    }
+    final ordered = List<Task>.of(open)..sort(byGroup);
 
     // The mobile route `/tasks/<id>` shows the list with the detail sheet on top.
     final routeTaskId = state.route.startsWith('/tasks/') ? state.route.split('/')[2] : null;
     final sheetId = isDesktop ? null : routeTaskId;
 
-    final content = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    final heading = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Kicker(user.role == 'admin' ? 'All teams' : state.teamName(user)),
         const SizedBox(height: 8),
@@ -79,7 +85,33 @@ class TasksScreen extends StatelessWidget {
           '${all.length} · $overdue overdue',
           style: sans(12.5, em: -.01, color: tok.muted),
         ),
-        const SizedBox(height: 16),
+      ],
+    );
+
+    // On a phone the page is a header and a list: the title keeps the left, a
+    // compact New task sits on the right, and the cards start right below the
+    // filters so the first one is on screen without scrolling.
+    final header = isDesktop
+        ? heading
+        : Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(child: heading),
+              if (caps.createTask) ...[
+                const SizedBox(width: 12),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 2),
+                  child: Btn(label: 'New task', icon: 'plus', small: true, onTap: state.openCompose),
+                ),
+              ],
+            ],
+          );
+
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        header,
+        SizedBox(height: isDesktop ? 16 : 14),
         _Segment(
           value: state.filter,
           items: [
@@ -90,8 +122,10 @@ class TasksScreen extends StatelessWidget {
           ],
           onChanged: state.setFilter,
         ),
-        const SizedBox(height: 10),
-        if (user.role == 'admin')
+        // The two filter rows read as one block, so they sit closer to each
+        // other than to anything above or below them.
+        if (user.role == 'admin') ...[
+          SizedBox(height: isDesktop ? 10 : 8),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -105,24 +139,17 @@ class TasksScreen extends StatelessWidget {
                 ),
             ],
           ),
-        if (!isDesktop && caps.createTask) ...[
-          const SizedBox(height: 14),
-          Btn(label: 'New task', icon: 'plus', kind: BtnKind.primary, block: true, onTap: state.openCompose),
         ],
         if (user.role == 'lead' && state.leaderQueue.isNotEmpty) ...[
-          const SizedBox(height: 16),
+          SizedBox(height: isDesktop ? 16 : 12),
           const _LeaderStrip(),
         ],
-        if (needs.isNotEmpty) ...[
-          const SizedBox(height: 20),
-          _Grid(children: [for (final t in needs) _SwipeWrap(task: t, pool: inPool(t))]),
-        ],
-        if (rest.isNotEmpty) ...[
-          const SizedBox(height: 20),
-          _Grid(children: [for (final t in rest) _SwipeWrap(task: t, pool: inPool(t))]),
+        if (ordered.isNotEmpty) ...[
+          SizedBox(height: isDesktop ? 20 : 14),
+          _Grid(children: [for (final t in ordered) _SwipeWrap(task: t, pool: inPool(t))]),
         ],
         if (doneList.isNotEmpty) ...[
-          const SizedBox(height: 20),
+          SizedBox(height: isDesktop ? 20 : 14),
           _DoneFold(
             count: doneList.length,
             cards: [for (final t in doneList) _SwipeWrap(task: t)],
