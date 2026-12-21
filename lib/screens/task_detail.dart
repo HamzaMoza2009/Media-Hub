@@ -288,7 +288,10 @@ class _TaskDetailBody extends StatelessWidget {
             icon: 'upload',
             onTap: () => state.deliverFiles(task.id),
           ),
-        if (isTeamLead) ...[
+        // Both moves belong to work that is sitting in review: forward hands it
+        // to Miss Maha, back returns it to the member. A lead never moves their
+        // own work.
+        if (isTeamLead && task.status == 'review' && task.assignee != user.id) ...[
           Btn(
             label: 'Move back',
             icon: 'arrowLeft',

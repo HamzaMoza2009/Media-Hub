@@ -570,6 +570,18 @@ class AppState extends ChangeNotifier {
       toast('Nobody owns this task yet');
       return;
     }
+    // Only work the member actually handed in goes up: a lead cannot forward a
+    // task that is still being worked on.
+    if (t.status != 'review') {
+      toast('${t.shortTitle} has not been submitted yet');
+      return;
+    }
+    // And never their own work: the lead's approval is a check, so the person
+    // who did the work cannot be the one who clears it.
+    if (t.assignee == user!.id) {
+      toast('You cannot approve your own work');
+      return;
+    }
     if (t.status == 'done' ||
         t.finalStatus == 'awaiting' ||
         t.finalStatus == 'approved') {
@@ -611,6 +623,13 @@ class AppState extends ChangeNotifier {
     }
     if (t.assignee == null) {
       toast('Nobody owns this task yet');
+      return;
+    }
+    // Back is the mirror of forward: only submitted work sits in review, so
+    // only submitted work can be sent back. A task still in progress was never
+    // handed in and cannot be bounced.
+    if (t.status != 'review') {
+      toast('${t.shortTitle} has not been submitted yet');
       return;
     }
     openRevisionNote(id);
@@ -814,11 +833,23 @@ class AppState extends ChangeNotifier {
       t.versions++;
     }
     t.status = 'review';
-    t.leaderStatus = 'pending';
     t.submitted = nowLabel();
+    // A lead cannot approve their own work, and a team has one lead, so work
+    // done by that lead has nobody to clear it in the lead stage: it goes
+    // straight to Miss Maha instead of waiting for a person who cannot act.
+    final ownWork = user != null && t.assignee == user!.id && user!.role == 'lead' && t.team == user!.team;
+    if (ownWork) {
+      t.leaderStatus = 'approved';
+      t.leaderNote = 'Sent straight to Miss Maha: the person who did the work leads the team.';
+      t.finalStatus = 'awaiting';
+    } else {
+      t.leaderStatus = 'pending';
+    }
     _syncTree(t);
     toast(
-      'Sent to ${leaderOf(t).firstName == 'Unassigned' ? 'the team leader' : leaderOf(t).firstName} for review',
+      ownWork
+          ? 'Sent to Miss Maha for final approval'
+          : 'Sent to ${leaderOf(t).firstName == 'Unassigned' ? 'the team leader' : leaderOf(t).firstName} for review',
     );
     notifyListeners();
   }
@@ -826,6 +857,10 @@ class AppState extends ChangeNotifier {
   void leaderDecide(String id, bool approve, {String note = ''}) {
     final t = task(id);
     if (t == null) return;
+    if (approve && t.assignee != null && t.assignee == user?.id) {
+      toast('You cannot approve your own work');
+      return;
+    }
     if (approve) {
       t.leaderStatus = 'approved';
       t.leaderNote = note.trim().isEmpty
@@ -1108,13 +1143,14 @@ class AppState extends ChangeNotifier {
   bool canMoveForwardSwipe(Task t) =>
       isTeamLeadOf(t) &&
       t.assignee != null &&
-      t.status != 'done' &&
+      t.assignee != user!.id &&
+      t.status == 'review' &&
       t.finalStatus != 'awaiting' &&
       t.finalStatus != 'approved' &&
       !(t.isTree && subtasksOf(t.id).any((k) => k.status != 'done'));
 
   bool canMoveBackSwipe(Task t) =>
-      isTeamLeadOf(t) && t.assignee != null && t.status != 'done';
+      isTeamLeadOf(t) && t.assignee != null && t.status == 'review';
 
   bool canDecideSwipe(Task t) =>
       (user?.role == 'lead' && t.leaderStatus == 'pending' && t.status == 'review') ||
