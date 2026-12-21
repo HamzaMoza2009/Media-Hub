@@ -50,8 +50,10 @@ jobs:
       - name: Analyze
         run: flutter analyze
 
+      # The build number is baked into the app so a copy can tell whether a
+      # newer release exists; the release is tagged with the same number.
       - name: Build the APK
-        run: flutter build apk --release
+        run: flutter build apk --release --dart-define=BUILD_NUMBER=${{ github.run_number }}
 
       - name: Upload the APK
         uses: actions/upload-artifact@v4
@@ -87,7 +89,7 @@ jobs:
         run: flutter pub get
 
       - name: Build the Windows app
-        run: flutter build windows --release
+        run: flutter build windows --release --dart-define=BUILD_NUMBER=${{ github.run_number }}
 
       - name: Zip the Windows build
         shell: pwsh
@@ -122,8 +124,8 @@ jobs:
       - name: Publish
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: Media Hub 1.0.0
+          tag_name: v1.0.0-${{ github.run_number }}
+          name: Media Hub 1.0.0 (build ${{ github.run_number }})
           make_latest: true
           body: |
             Media Hub for Android and Windows, built from `main`.

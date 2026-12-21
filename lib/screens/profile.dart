@@ -1,13 +1,48 @@
 import 'package:flutter/material.dart';
 
 import '../app.dart';
+import '../src/updates.dart';
 import '../data/seed.dart';
 import '../theme/tokens.dart';
 import '../widgets/common.dart';
 import '../widgets/icons.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  UpdateCheck? _update;
+  bool _checking = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _check();
+  }
+
+  Future<void> _check() async {
+    try {
+      final result = await checkForUpdate();
+      if (!mounted) return;
+      setState(() {
+        _update = result;
+        _checking = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _checking = false);
+    }
+  }
+
+  Future<void> _runUpdate() async {
+    final update = _update;
+    if (update == null || !update.available) return;
+    await runUpdate(update);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -210,6 +245,36 @@ class ProfileScreen extends StatelessWidget {
                         ),
                       ),
                     ],
+                  ),
+                ),
+                SectionHead(label: 'App'),
+                card(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: (_update?.available ?? false) ? _runUpdate : null,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 2),
+                      child: Row(
+                        children: [
+                          Expanded(child: Text('Updates', style: sans(13, color: tok.muted))),
+                          Text(
+                            _checking
+                                ? 'Checking'
+                                : (_update?.available ?? false)
+                                    ? 'Update'
+                                    : _update == null
+                                        ? 'Unavailable'
+                                        : 'Up to date',
+                            style: sans(
+                              13,
+                              weight: (_update?.available ?? false) ? 600 : 500,
+                              color: (_update?.available ?? false) ? tok.accent : tok.dim,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
                 SectionHead(label: 'Session'),
