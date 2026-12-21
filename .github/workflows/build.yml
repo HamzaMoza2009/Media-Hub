@@ -30,6 +30,22 @@ jobs:
       - name: Generate the platform folders
         run: flutter create --platforms=android,windows --project-name media_hub --org com.mediahub .
 
+      # flutter create only puts INTERNET in the debug and profile manifests, so
+      # a release build has no network at all: the Profile update check fails on
+      # a real phone while it works in the browser. Add it to the release
+      # manifest, and fail loudly if the generated file stops looking the way
+      # this step expects.
+      - name: Allow the release build to use the network
+        run: |
+          MANIFEST=android/app/src/main/AndroidManifest.xml
+          grep -q 'android.permission.INTERNET' "$MANIFEST" || \
+            sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' "$MANIFEST"
+          if ! grep -q 'android.permission.INTERNET' "$MANIFEST"; then
+            echo "INTERNET permission is still missing from $MANIFEST" >&2
+            exit 1
+          fi
+          echo "release manifest allows the network"
+
       # flutter create writes a widget test for its own counter app; this project
       # has no such widget, and the analyzer would fail on it.
       - name: Drop the generated sample test
