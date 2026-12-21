@@ -446,7 +446,12 @@ class _RailDeadlines extends StatelessWidget {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Text(t.shortTitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: sans(12.5, weight: 500, color: tok.text)),
+                      child: Text(
+                        t.shortTitle,
+                        maxLines: MhTheme.of(context).isDesktop ? 1 : 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: sans(12.5, weight: 500, color: tok.text),
+                      ),
                     ),
                     const SizedBox(width: 8),
                     Text(

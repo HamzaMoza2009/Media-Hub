@@ -286,8 +286,8 @@ class _ReviewCardState extends State<_ReviewCard> {
               children: [
                 for (final a in t.attachments)
                   Container(
-                    width: 144,
-                    height: 44,
+                    width: 168,
+                    height: 56,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 9,
                       vertical: 8,
@@ -333,9 +333,9 @@ class _ReviewCardState extends State<_ReviewCard> {
                             children: [
                               Text(
                                 a.name,
-                                maxLines: 1,
+                                maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
-                                style: sans(11, weight: 600, color: tok.text),
+                                style: sans(11, weight: 600, lh: 1.2, color: tok.text),
                               ),
                               const SizedBox(height: 2),
                               Text(

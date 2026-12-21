@@ -475,8 +475,12 @@ class _FileRow extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  '${file.kind} · ${file.size} · ${person.firstName} · ${file.when}',
-                  maxLines: 1,
+                  // The badge on the tile already says JPG or MP4, so on a phone
+                  // the line drops it and keeps size, owner and time whole.
+                  MhTheme.of(context).isDesktop
+                      ? '${file.kind} · ${file.size} · ${person.firstName} · ${file.when}'
+                      : '${file.size} · ${person.firstName} · ${file.when}',
+                  maxLines: MhTheme.of(context).isDesktop ? 1 : 2,
                   overflow: TextOverflow.ellipsis,
                   style: sans(13, color: tok.muted),
                 ),
