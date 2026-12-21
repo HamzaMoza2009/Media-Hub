@@ -310,9 +310,9 @@ class _TaskDetailBody extends StatelessWidget {
               kind: BtnKind.primary,
               onTap: () => state.claimTask(task.id),
             ),
-        ] else if (task.assignee == user.id ||
-            user.role == 'admin' ||
-            isTeamLead)
+        ] else if (user.role == 'admin' ||
+            isTeamLead ||
+            (task.assignee == user.id && task.status == 'progress'))
           Btn(
             label: 'Release to pool',
             icon: 'arrowLeft',

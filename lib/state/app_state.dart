@@ -1099,7 +1099,7 @@ class AppState extends ChangeNotifier {
       user != null && !t.isTree && t.assignee == user!.id && t.status == 'progress';
 
   bool canReleaseSwipe(Task t) =>
-      user != null && !t.isTree && t.assignee == user!.id && t.status != 'done';
+      user != null && !t.isTree && t.assignee == user!.id && t.status == 'progress';
 
   /// The leader's own gesture on their team's work: right moves it forward,
   /// left sends it back. Same transitions as the buttons in the task detail.
