@@ -42,13 +42,6 @@ class _MemberHome extends StatelessWidget {
     int rank(Task t) => t.deadline.startsWith('Overdue') ? 0 : (t.status == 'review' ? 1 : (t.status == 'progress' ? 2 : 3));
     final sorted = List<Task>.of(open)..sort((a, b) => rank(a).compareTo(rank(b)));
     final deadlineRows = sorted.take(3).toList();
-    final pulse = Seed.activity.where((a) => state.person(a.who).team == user.team).toList();
-    final producing = <Task>[
-      ...scope.where((t) => t.isTree && t.status != 'done'),
-      ...scope.where((t) => !t.isTree && t.image != null && t.status != 'done'),
-    ].take(4).toList();
-    final hero = producing.isNotEmpty ? producing.first : (scope.isNotEmpty ? scope.first : null);
-    final progress = hero == null ? null : state.progressOf(hero);
     // The three things that make today today, each task once.
     final needsToday = <Task>[];
     for (final t in [...overdue, ...today, ...scope.where((t) => t.status == 'review')]) {
@@ -90,7 +83,6 @@ class _MemberHome extends StatelessWidget {
     final main = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (hero != null) _Hero(hero: hero, progress: progress),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: isDesktop ? 0 : 18),
           child: Column(
@@ -141,7 +133,6 @@ class _MemberHome extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _RailDeadlines(rows: deadlineRows, onOpen: (t) => state.go('/tasks/${t.id}')),
-          _RailActivity(pulse: pulse),
         ],
       ),
     );
@@ -177,7 +168,6 @@ class _MemberHome extends StatelessWidget {
                       children: [
                         const SizedBox(height: 4),
                         _RailDeadlines(rows: deadlineRows, onOpen: (t) => state.go('/tasks/${t.id}')),
-                        _RailActivity(pulse: pulse),
                       ],
                     ),
                   ),
@@ -224,7 +214,7 @@ class _Mosaic extends StatelessWidget {
     // screens.css / overhaul.css / fixes.css: phones get two 110px rows with
     // "a a b b" / "a a c d" and the deadline strip hidden (m-e display:none);
     // desktop adds the full-width strip as a third 84px row.
-    final rowHeights = isDesktop ? [104.0, 104.0, 84.0] : [110.0, 110.0];
+    final rowHeights = [104.0, 104.0];
     // The prototype switches grid shape on the window width: four columns with
     // half-width lead tiles on phones and from 1180px up (overhaul.css), six
     // columns with three-column lead tiles between 1000 and 1179 (screens.css).
@@ -382,32 +372,6 @@ class _Mosaic extends StatelessWidget {
                   ),
                 ),
               ),
-              if (isDesktop)
-                Positioned(
-                  left: 0,
-                  top: rowHeights[0] * 2 + gap * 2,
-                  width: width,
-                  height: rowHeights[2],
-                  child: GestureDetector(
-                    onTap: onOpenNext,
-                    child: _Tile(
-                      color: tok.mosaicE,
-                      border: tok.mosaicCBorder,
-                      foreground: tok.text,
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Row(
-                        children: [
-                          Text('NEXT DEADLINE', style: sans(8.5, weight: 700, em: .13, color: tok.muted)),
-                          const Spacer(),
-                          Text(
-                            next == null ? 'Nothing scheduled' : '${next!.shortTitle} · ${next!.deadline}',
-                            style: sans(12, weight: 600, color: tok.text),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
             ],
           ),
         );
@@ -424,7 +388,7 @@ class _Tile extends StatelessWidget {
     this.color,
     this.border,
     this.shadow,
-    this.padding = const EdgeInsets.all(14),
+
   });
 
   final Widget child;
@@ -433,12 +397,12 @@ class _Tile extends StatelessWidget {
   final Color? color;
   final Color? border;
   final List<BoxShadow>? shadow;
-  final EdgeInsets padding;
+
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: padding,
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         gradient: gradient,
         color: gradient == null ? color : null,
@@ -493,207 +457,6 @@ class _RailDeadlines extends StatelessWidget {
                 ),
               ),
             ),
-        ],
-      ),
-    );
-  }
-}
-
-class _RailActivity extends StatelessWidget {
-  const _RailActivity({required this.pulse});
-
-  final List<ActivityItem> pulse;
-
-  @override
-  Widget build(BuildContext context) {
-    final state = AppStateScope.of(context);
-    final tok = MhTheme.colors(context);
-    return Container(
-      padding: const EdgeInsets.all(16),
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: tok.dark ? const Color(0x0AFFFFFF) : Colors.white,
-        borderRadius: BorderRadius.circular(R.card),
-        border: Border.all(color: tok.dark ? const Color(0x13FFFFFF) : tok.line),
-        boxShadow: tok.dark ? null : tok.shadow1,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Crew activity', style: sans(9.5, weight: 700, em: .14, color: tok.muted).copyWith(height: 1.2)),
-          const SizedBox(height: 6),
-          for (final item in pulse.take(3))
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Av(state.person(item.who), size: 'sm'),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(state.person(item.who).firstName, style: sans(12, weight: 600, color: tok.text)),
-                        const SizedBox(height: 2),
-                        Text(item.text, style: sans(11, lh: 1.35, color: tok.dim)),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(item.when, style: sans(10.5, color: tok.dim)),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Hero extends StatelessWidget {
-  const _Hero({required this.hero, required this.progress});
-
-  final Task hero;
-  final Progress? progress;
-
-  @override
-  Widget build(BuildContext context) {
-    final state = AppStateScope.of(context);
-    final tok = MhTheme.colors(context);
-    final isDesktop = MhTheme.of(context).isDesktop;
-    final bits = hero.shortTitle.split(' ');
-    final lastWord = bits.length > 1 ? bits.removeLast() : '';
-
-    return GestureDetector(
-      onTap: () => state.go('/tasks/${hero.id}'),
-      child: Container(
-        // overhaul.css wins over screens.css here: 360 light / 320 dark on
-        // desktop, 260 light / 320 dark on phones, and the radius follows the
-        // same theme split.
-        height: isDesktop ? (tok.dark ? 220 : 240) : (tok.dark ? 200 : 180),
-        margin: isDesktop ? const EdgeInsets.only(top: 4) : EdgeInsets.zero,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(isDesktop ? (tok.dark ? 34 : 28) : 30),
-          boxShadow: const [BoxShadow(color: Color(0x99000000), blurRadius: 70, offset: Offset(0, 30))],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(isDesktop ? (tok.dark ? 34 : 28) : 30),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              if (hero.image != null) Image.asset(hero.image!, fit: BoxFit.cover),
-              Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    stops: const [0, .34, .78, 1],
-                    colors: const [Color(0x570A060E), Color(0x050A060E), Color(0xB80A060E), Color(0xE60A060E)],
-                  ),
-                ),
-              ),
-              Positioned(
-                top: 16,
-                left: 16,
-                right: 16,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    _EdChip(
-                      label: hero.status == 'progress' ? 'In production' : 'In review',
-                      dot: true,
-                    ),
-                    _EdChip(label: Seed.durations[hero.id] ?? '00:42'),
-                  ],
-                ),
-              ),
-              Positioned(
-                left: 20,
-                right: 20,
-                bottom: 22,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        TeamTag(hero.team),
-                        if (hero.isTree) ...[
-                          const SizedBox(width: 6),
-                          const TeamTag('', tree: true),
-                        ],
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    RichText(
-                      text: TextSpan(
-                        style: display(26, weight: 700, em: -.035, lh: 1.02, color: Colors.white),
-                        children: [
-                          TextSpan(text: bits.join(' ')),
-                          if (lastWord.isNotEmpty)
-                            TextSpan(
-                              text: ' $lastWord',
-                              style: const TextStyle(
-                                color: Color(0xB8FFFFFF),
-                                fontVariations: [FontVariation('wght', 500)],
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Text(state.person(hero.assignee).firstName, style: sans(13, weight: 600, color: Colors.white)),
-                        const SizedBox(width: 8),
-                        Text('·', style: sans(13, color: const Color(0xC7FFFFFF))),
-                        const SizedBox(width: 8),
-                        Text(hero.deadline, style: sans(13, color: const Color(0xC7FFFFFF))),
-                        const SizedBox(width: 8),
-                        Text('·', style: sans(13, color: const Color(0xC7FFFFFF))),
-                        const SizedBox(width: 8),
-                        Text(
-                          progress == null ? '1 file' : '${progress!.done}/${progress!.total} subtasks',
-                          style: sans(13, color: const Color(0xC7FFFFFF)),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _EdChip extends StatelessWidget {
-  const _EdChip({required this.label, this.dot = false});
-
-  final String label;
-  final bool dot;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 26,
-      padding: const EdgeInsets.symmetric(horizontal: 11),
-      decoration: BoxDecoration(
-        color: const Color(0x750C0810),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: const Color(0x38FFFFFF)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (dot) ...[
-            Container(width: 5, height: 5, decoration: const BoxDecoration(color: Color(0xFFFF3B2F), shape: BoxShape.circle)),
-            const SizedBox(width: 6),
-          ],
-          Text(label.toUpperCase(), style: sans(9, weight: 700, em: .13, color: Colors.white)),
         ],
       ),
     );
