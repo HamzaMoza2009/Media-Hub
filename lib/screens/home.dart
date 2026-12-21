@@ -278,9 +278,9 @@ class _Mosaic extends StatelessWidget {
                                   Expanded(
                                     child: Text(
                                       t.shortTitle,
-                                      maxLines: 1,
+                                      maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
-                                      style: sans(11, color: const Color(0xE6FFFFFF)),
+                                      style: sans(11, lh: 1.25, color: const Color(0xE6FFFFFF)),
                                     ),
                                   ),
                                 ],
