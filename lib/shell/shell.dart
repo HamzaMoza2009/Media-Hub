@@ -364,23 +364,14 @@ class TopBar extends StatelessWidget {
         onTap: () => state.toast('Upload is disabled in the prototype'),
       );
     }
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 11, sigmaY: 11),
-        child: Container(
+    // The page ground runs behind the bar: no fill, no blur and no bottom
+    // rule, so the gradient is continuous from the top edge down.
+    return Container(
           padding: EdgeInsets.fromLTRB(
             isDesktop ? 30 : 18,
             isDesktop ? 18 : 14,
             isDesktop ? 30 : 18,
             isDesktop ? 14 : 12,
-          ),
-          decoration: BoxDecoration(
-            color: tok.dark ? const Color(0xA807070A) : const Color(0x8CFFFFFF),
-            border: Border(
-              bottom: BorderSide(
-                color: tok.dark ? const Color(0x0FFFFFFF) : tok.line,
-              ),
-            ),
           ),
           child: Row(
             children: [
@@ -438,8 +429,6 @@ class TopBar extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ),
     );
   }
 }

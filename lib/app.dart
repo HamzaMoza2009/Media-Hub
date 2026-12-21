@@ -213,7 +213,7 @@ class _HeaderGlow extends StatelessWidget {
             gradient: RadialGradient(
               center: Alignment(0, 0.55),
               radius: 0.75,
-              colors: [Color(0x1FFF5A2E), Color(0x00FF5A2E)],
+              colors: [Color(0x1F7C4DD6), Color(0x007C4DD6)],
             ),
           ),
         ),

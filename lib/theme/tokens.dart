@@ -201,7 +201,8 @@ class Tok {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFF17171A), Color(0xFF0B0B0C)],
+          stops: [0, .55, 1],
+          colors: [Color(0xFF221C2E), Color(0xFF1A1626), Color(0xFF13111C)],
         ),
       );
     }
