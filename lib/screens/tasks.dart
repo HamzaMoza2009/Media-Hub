@@ -144,10 +144,20 @@ class TasksScreen extends StatelessWidget {
           SizedBox(height: isDesktop ? 16 : 12),
           const _LeaderStrip(),
         ],
-        if (ordered.isNotEmpty) ...[
-          SizedBox(height: isDesktop ? 20 : 14),
-          _Grid(children: [for (final t in ordered) _SwipeWrap(task: t, pool: inPool(t))]),
-        ],
+        // Each state gets its own band with a quiet header, so the list reads as
+        // three groups instead of one run of identical cards.
+        for (final group in [
+          ('Pool', ordered.where((t) => groupOf(t) == 0).toList()),
+          ('In progress', ordered.where((t) => groupOf(t) == 1).toList()),
+          ('In review', ordered.where((t) => groupOf(t) == 2).toList()),
+          ('Not started', ordered.where((t) => groupOf(t) == 3).toList()),
+        ])
+          if (group.$2.isNotEmpty) ...[
+            SizedBox(height: isDesktop ? 18 : 13),
+            _GroupHead(label: group.$1, count: group.$2.length),
+            SizedBox(height: isDesktop ? 10 : 8),
+            _Grid(children: [for (final t in group.$2) _SwipeWrap(task: t, pool: inPool(t))]),
+          ],
         if (doneList.isNotEmpty) ...[
           SizedBox(height: isDesktop ? 20 : 14),
           _DoneFold(
@@ -499,6 +509,30 @@ class _DoneFoldState extends State<_DoneFold> {
   }
 }
 
+class _GroupHead extends StatelessWidget {
+  const _GroupHead({required this.label, required this.count});
+
+  final String label;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final tok = MhTheme.colors(context);
+    return Row(
+      children: [
+        Text(
+          label.toUpperCase(),
+          style: sans(10, weight: 700, em: .13, color: tok.muted),
+        ),
+        const SizedBox(width: 7),
+        Text('$count', style: sans(10, weight: 700, em: .06, color: tok.dim)),
+        const SizedBox(width: 10),
+        Expanded(child: Container(height: 1, color: tok.line)),
+      ],
+    );
+  }
+}
+
 class _Grid extends StatelessWidget {
   const _Grid({required this.children});
 
@@ -524,6 +558,61 @@ class _Grid extends StatelessWidget {
   }
 }
 
+class _Thumb extends StatelessWidget {
+  const _Thumb({required this.task});
+
+  final Task task;
+
+  @override
+  Widget build(BuildContext context) {
+    final tok = MhTheme.colors(context);
+    // One tile whatever the card holds: same size, same radius, same edge. An
+    // image without a usable preview falls back to the icon rather than showing
+    // a blur.
+    const size = 52.0;
+    const radius = 12.0;
+    final hasImage = task.image != null;
+    return SizedBox(
+      width: size,
+      height: size,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(radius),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (hasImage)
+              Image.asset(task.image!, width: size, height: size, fit: BoxFit.cover)
+            else
+              Container(
+                decoration: BoxDecoration(
+                  color: tok.dark ? const Color(0x0DFFFFFF) : const Color(0x0A1A121E),
+                  borderRadius: BorderRadius.circular(radius),
+                ),
+                child: Center(child: MhIcon(task.isTree ? 'tasks' : 'file', size: 19, color: tok.muted)),
+              ),
+            if (hasImage)
+              // A single quiet wash keeps every photo at the same depth, so the
+              // row of tiles reads as one set.
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0x00000000), Color(0x33000000)],
+                  ),
+                ),
+              ),
+            if (task.isTree)
+              const Positioned.fill(
+                child: Center(child: SizedBox(width: 20, height: 20, child: PlayDot(small: true))),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _TaskCard extends StatelessWidget {
   const _TaskCard({required this.task, this.pool = false});
 
@@ -539,10 +628,18 @@ class _TaskCard extends StatelessWidget {
     return GestureDetector(
       onTap: () => state.go('/tasks/${task.id}'),
       child: Container(
+        // Claimable work is the one thing on this page that is asking for a
+        // person, so it is the one card that carries the accent.
         decoration: BoxDecoration(
-          color: tok.dark ? const Color(0x10FFFFFF) : Colors.white,
+          color: pool
+              ? (tok.dark ? const Color(0x14FF6A2E) : const Color(0x0FFF6A2E))
+              : (tok.dark ? const Color(0x10FFFFFF) : Colors.white),
           borderRadius: BorderRadius.circular(R.taskCard),
-          border: Border.all(color: tok.dark ? const Color(0x1FFFFFFF) : const Color(0x0E1A121E)),
+          border: Border.all(
+            color: pool
+                ? (tok.dark ? const Color(0x4DFF6A2E) : const Color(0x33FF6A2E))
+                : (tok.dark ? const Color(0x1FFFFFFF) : const Color(0x0E1A121E)),
+          ),
           boxShadow: tok.dark
               ? const [BoxShadow(color: Color(0x80000000), blurRadius: 3, offset: Offset(0, 1))]
               : tok.shadow1,
@@ -551,7 +648,7 @@ class _TaskCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(R.taskCard),
           child: Stack(
             children: [
-              Positioned(left: 0, top: 0, bottom: 0, width: 4, child: Container(color: tok.team(task.team))),
+              Positioned(left: 0, top: 0, bottom: 0, width: 4, child: Container(color: pool ? tok.accent : tok.team(task.team))),
               Padding(
                 padding: const EdgeInsets.fromLTRB(15, 13, 13, 12),
                 child: Column(
@@ -560,36 +657,7 @@ class _TaskCard extends StatelessWidget {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (task.image != null)
-                          SizedBox(
-                            width: 52,
-                            height: 52,
-                            child: Stack(
-                              children: [
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(11),
-                                  child: Image.asset(task.image!, width: 52, height: 52, fit: BoxFit.cover),
-                                ),
-                                if (task.isTree)
-                                  const Positioned.fill(
-                                    child: Center(
-                                      child: SizedBox(width: 20, height: 20, child: PlayDot(small: true)),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          )
-                        else
-                          Container(
-                            width: 52,
-                            height: 52,
-                            decoration: BoxDecoration(
-                              color: tok.dark ? const Color(0x0DFFFFFF) : const Color(0x0A1A121E),
-                              borderRadius: BorderRadius.circular(11),
-                              border: Border.all(color: tok.line),
-                            ),
-                            child: Center(child: MhIcon('file', size: 19, color: tok.muted)),
-                          ),
+                        _Thumb(task: task),
                         const SizedBox(width: 11),
                         Expanded(
                           child: Column(
@@ -613,21 +681,18 @@ class _TaskCard extends StatelessWidget {
                               const SizedBox(height: 7),
                               Row(
                                 children: [
-                                  if (task.assignee != null) ...[
+                                  if (!pool && task.assignee != null) ...[
                                     Av(who, size: 'xs'),
                                     const SizedBox(width: 6),
+                                    Text(who.firstName, style: sans(11, color: tok.dim)),
+                                    const SizedBox(width: 6),
+                                    Container(
+                                      width: 2,
+                                      height: 2,
+                                      decoration: BoxDecoration(color: tok.dim, shape: BoxShape.circle),
+                                    ),
+                                    const SizedBox(width: 6),
                                   ],
-                                  Text(
-                                    task.assignee == null ? 'Unowned' : who.firstName,
-                                    style: sans(11, color: tok.dim),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Container(
-                                    width: 2,
-                                    height: 2,
-                                    decoration: BoxDecoration(color: tok.dim, shape: BoxShape.circle),
-                                  ),
-                                  const SizedBox(width: 6),
                                   Text(task.deadline, style: sans(11, color: tok.dim)),
                                 ],
                               ),
