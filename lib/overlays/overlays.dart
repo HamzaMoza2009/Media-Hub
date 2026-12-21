@@ -32,6 +32,10 @@ class _SheetFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     final tok = MhTheme.colors(context);
     final isDesktop = MhTheme.of(context).isDesktop;
+    // The app draws edge to edge with no Scaffold, so nothing shrinks when the
+    // keyboard opens: the sheet would sit behind it and the page would read as a
+    // black screen. Lift the sheet above the keyboard instead.
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     return Stack(
       children: [
         Positioned.fill(
@@ -46,7 +50,7 @@ class _SheetFrame extends StatelessWidget {
         Positioned(
           left: 0,
           right: 0,
-          bottom: isDesktop ? 26 : 0,
+          bottom: (isDesktop ? 26 : 0) + keyboard,
           child: isDesktop
               ? Center(
                   child: SizedBox(width: 452, child: _glass(context, tok, child)),
@@ -58,7 +62,8 @@ class _SheetFrame extends StatelessWidget {
   }
 
   Widget _glass(BuildContext context, Tok tok, Widget child) {
-    final height = MediaQuery.of(context).size.height;
+    // Only the part of the screen the keyboard leaves visible counts.
+    final height = MediaQuery.sizeOf(context).height - MediaQuery.viewInsetsOf(context).bottom;
     final wide = MediaQuery.of(context).size.width >= 1000;
     const sheetRadius = Radius.circular(22);
     return ConstrainedBox(

@@ -473,13 +473,22 @@ class _ShootGrid extends StatelessWidget {
     final isDesktop = MhTheme.of(context).isDesktop;
     final cards = [for (final t in tasks) _ShootCard(task: t)];
     if (!isDesktop) {
+      // The row is a carousel on a phone: the next card shows its edge, so the
+      // row reads as continuing, but no word is ever cut in half by the screen.
+      const peek = 16.0;
       return SizedBox(
         height: 236,
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          itemCount: cards.length,
-          separatorBuilder: (_, _) => const SizedBox(width: 12),
-          itemBuilder: (_, i) => SizedBox(width: 236, child: cards[i]),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final cardWidth = constraints.maxWidth - peek;
+            return ListView.separated(
+              scrollDirection: Axis.horizontal,
+              clipBehavior: Clip.hardEdge,
+              itemCount: cards.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 12),
+              itemBuilder: (_, i) => SizedBox(width: cardWidth, child: cards[i]),
+            );
+          },
         ),
       );
     }

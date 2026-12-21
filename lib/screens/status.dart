@@ -26,7 +26,7 @@ class StatusScreen extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1140),
           child: Padding(
-            padding: EdgeInsets.only(bottom: isDesktop ? 56 : 112),
+            padding: EdgeInsets.only(bottom: isDesktop ? 56 : 20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

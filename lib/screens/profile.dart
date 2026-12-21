@@ -82,7 +82,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1140),
           child: Padding(
-            padding: EdgeInsets.fromLTRB(18, 22, 18, isDesktop ? 56 : 112),
+            padding: EdgeInsets.fromLTRB(18, 22, 18, isDesktop ? 56 : 20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

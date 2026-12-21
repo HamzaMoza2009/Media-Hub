@@ -202,16 +202,15 @@ class _HeaderGlow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Positioned(
-      top: -220,
-      left: 0,
-      right: 0,
-      height: 520,
+    // Painted over the whole window rather than in a fixed box: a box has an
+    // edge, and where the glow had not faded out yet that edge showed as a band
+    // across the page.
+    return const Positioned.fill(
       child: IgnorePointer(
         child: DecoratedBox(
           decoration: BoxDecoration(
             gradient: RadialGradient(
-              center: Alignment(0, 0.55),
+              center: Alignment(0, -0.92),
               radius: 0.75,
               colors: [Color(0x1F7C4DD6), Color(0x007C4DD6)],
             ),

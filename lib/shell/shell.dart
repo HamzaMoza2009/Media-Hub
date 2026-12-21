@@ -27,17 +27,36 @@ class Shell extends StatelessWidget {
     );
   }
 
+  /// The tab bar floats over the page instead of taking a slice of it, so the
+  /// page area keeps that much room at the bottom: the last card on every
+  /// scrolling screen has to be able to clear the bar. Height 64, gap 14 above
+  /// and below, plus whatever the device keeps for its own navigation strip.
+  static const double _tabBarHeight = 64;
+  static const double _tabBarGap = 14;
+
   Widget _chrome(BuildContext context) {
     if (!isDesktop) {
+      final bottomInset = MediaQuery.of(context).padding.bottom;
+      final barSpace = _tabBarHeight + _tabBarGap * 2 + bottomInset;
       return Stack(
         children: [
           Column(
             children: [
               const TopBar(isDesktop: false),
-              Expanded(child: child),
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(bottom: barSpace),
+                  child: child,
+                ),
+              ),
             ],
           ),
-          const Positioned(left: 14, right: 14, bottom: 14, child: TabBar()),
+          Positioned(
+            left: 14,
+            right: 14,
+            bottom: _tabBarGap + bottomInset,
+            child: const TabBar(),
+          ),
         ],
       );
     }
